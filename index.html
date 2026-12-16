@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoboForcing: Streaming Action-Conditioned Video World Model</title>
+  <meta name="description" content="RoboForcing is a 30B MoE streaming action-conditioned video world model trained on 7,227 hours of human and robot videos with unified 2D keypoint and PRoPE camera conditioning.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="14" fill="#1F4A7C"/>
+        <rect x="11" y="24" width="9" height="16" rx="2.5" fill="#9EC1E6"/>
+        <rect x="23" y="20" width="9" height="24" rx="2.5" fill="#D5E5F5"/>
+        <rect x="35" y="16" width="9" height="32" rx="2.5" fill="#FFFFFF"/>
+        <rect x="47" y="13" width="6" height="38" rx="2.5" fill="#E68A55"/>
+      </svg>
+      <span>RoboForcing</span>
+    </a>
+    <div class="nav-links">
+      <a href="#demos">Demos</a>
+      <a href="#overview">Overview</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#comparisons">Comparisons</a>
+      <a href="#bibtex">BibTeX</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-header">
+      <span class="eyebrow"><span class="eyebrow-dot"></span>Streaming Action-Conditioned Video World Model</span>
+      <h1><span class="accent">RoboForcing</span></h1>
+      <p class="hero-sub">Real-Time Action-Conditioned Video Generation Across Human and Robot Embodiments</p>
+      <p class="hero-lead">A 30B mixture-of-experts video diffusion transformer (2.9B active parameters per token) trained jointly on 7,227 hours of human and robot interaction videos, distilled into a 4-step block-causal streaming generator via bidirectional distribution matching.</p>
+      <div class="authors">Authors to be announced</div>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#demos">Watch Demos &darr;</a>
+        <span class="btn btn-soon">Paper <span class="tag">soon</span></span>
+        <span class="btn btn-soon">Code <span class="tag">soon</span></span>
+        <span class="btn btn-soon">Weights <span class="tag">soon</span></span>
+      </div>
+    </div>
+
+    <div class="hero-stage reveal">
+      <div class="stage-bar">
+        <div class="seg-tabs" role="tablist">
+          <button class="seg-tab on" data-stage-tab="overview">System Overview</button>
+          <button class="seg-tab" data-stage-tab="streaming">Live Streaming</button>
+          <button class="seg-tab" data-stage-tab="robot">Robot Rollouts</button>
+        </div>
+        <span class="stage-hint">click figure to zoom · 4-step causal MoE</span>
+      </div>
+
+      <div class="stage-frame">
+        <div class="stage-panel on" data-stage-panel="overview">
+          <img src="assets/fig/overview.webp" alt="RoboForcing system overview across data, unified action conditioning, training recipe, streaming generation, and benchmark results" data-zoom>
+        </div>
+        <div class="stage-panel" data-stage-panel="streaming">
+          <div class="stage-video-wrap">
+            <video src="assets/videos/streaming.mp4" poster="assets/videos/streaming_poster.webp" muted loop playsinline controls preload="metadata"></video>
+          </div>
+        </div>
+        <div class="stage-panel" data-stage-panel="robot">
+          <div class="stage-video-wrap">
+            <video src="assets/videos/robot.mp4" poster="assets/videos/robot_poster.webp" muted loop playsinline controls preload="metadata"></video>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-caption" id="stage-caption">Six-panel summary of RoboForcing: 7,227h multi-source data, unified 42-keypoint + PRoPE 30B MoE world model, three-stage causal distillation, streaming generation, and benchmark results.</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi reveal">
+        <div class="kpi-val"><span data-count="30" data-suffix="B">30B</span><span class="unit">/ 2.9B</span></div>
+        <div class="kpi-label">MoE Backbone</div>
+        <div class="kpi-sub">Total / active params per token (top-8 of 128)</div>
+      </div>
+      <div class="kpi reveal">
+        <div class="kpi-val"><span data-count="16" data-suffix="×">16×</span></div>
+        <div class="kpi-label">Fewer Block Forwards</div>
+        <div class="kpi-sub">101 forwards/clip vs. 1,621 for 40-step teacher</div>
+      </div>
+      <div class="kpi reveal">
+        <div class="kpi-val good"><span data-count="69.4" data-dec="1" data-prefix="-" data-suffix="%">-69.4%</span></div>
+        <div class="kpi-label">Lower Hand Error vs. Cosmos3</div>
+        <div class="kpi-sub">0.075 vs. 0.230 (Nano) / 0.245 (Super), 30/30 wins</div>
+      </div>
+      <div class="kpi reveal">
+        <div class="kpi-val good"><span data-count="0.45" data-dec="2" data-prefix="+" data-suffix=" dB">+0.45 dB</span></div>
+        <div class="kpi-label">Median PSNR Over Teacher</div>
+        <div class="kpi-sub">4-step generator beats 40-step Causal-TF (63/99)</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="block" id="demos">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-kicker">Interactive Demonstrations</span>
+      <h2>Action-Following Rollouts and Streaming Demos</h2>
+      <p class="sec-desc">Explore held-out robot rollouts, egocentric human comparisons against Cosmos3, and interactive streaming sessions conditioned on 2D keypoints and camera geometry.</p>
+    </div>
+
+    <div class="theater-card reveal">
+      <div class="theater-top">
+        <div class="seg-tabs">
+          <button class="seg-tab on" data-demo="robot">Robot Rollouts</button>
+          <button class="seg-tab" data-demo="human">Human vs. Cosmos3</button>
+          <button class="seg-tab" data-demo="streaming">Streaming</button>
+          <button class="seg-tab" data-demo="humanoid">Humanoid</button>
+        </div>
+        <div class="speed-ctrl">
+          <span>Speed:</span>
+          <button class="speed-btn" data-speed="0.5">0.5×</button>
+          <button class="speed-btn on" data-speed="1">1×</button>
+          <button class="speed-btn" data-speed="1.5">1.5×</button>
+        </div>
+      </div>
+      <div class="theater-screen">
+        <video id="theater-video" src="assets/videos/robot.mp4" poster="assets/videos/robot_poster.webp" controls muted loop playsinline preload="metadata"></video>
+      </div>
+      <div class="theater-meta">
+        <h3 class="theater-title" id="theater-title">Multi-Embodiment Robot Rollouts</h3>
+        <span class="theater-badge" id="theater-badge">4 robot families · 4-step causal</span>
+        <p class="theater-note" id="theater-note">Side-by-side ground truth and 4-step RoboForcing predictions across single-arm, dual-arm, and humanoid robot embodiments on three-view and head-only canvases.</p>
+      </div>
+    </div>
+
+    <div class="demo-cards reveal">
+      <button class="demo-card on" data-demo="robot">
+        <img class="demo-thumb" src="assets/videos/robot_poster.webp" alt="Multi-embodiment robot rollouts preview">
+        <div class="demo-card-title">Robot Rollouts</div>
+        <div class="demo-card-sub">4 embodiments · GT vs. RoboForcing</div>
+      </button>
+      <button class="demo-card" data-demo="human">
+        <img class="demo-thumb" src="assets/videos/human_poster.webp" alt="Egocentric human vs Cosmos3 preview">
+        <div class="demo-card-title">Human vs. Cosmos3</div>
+        <div class="demo-card-sub">30 cases · WiLoR skeletons</div>
+      </button>
+      <button class="demo-card" data-demo="streaming">
+        <img class="demo-thumb" src="assets/videos/streaming_poster.webp" alt="Streaming generation preview">
+        <div class="demo-card-title">Streaming Demo</div>
+        <div class="demo-card-sub">Chunk-by-chunk KV cache</div>
+      </button>
+      <button class="demo-card" data-demo="humanoid">
+        <img class="demo-thumb" src="assets/videos/humanoid_poster.webp" alt="Humanoid manipulation preview">
+        <div class="demo-card-title">Humanoid Control</div>
+        <div class="demo-card-sub">Bimanual keypoint tracking</div>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="overview">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-kicker">Overview</span>
+      <h2>One Action Interface Across Heterogeneous Embodiments</h2>
+      <p class="sec-desc">Robot datasets span incompatible joint and gripper spaces, while egocentric human manipulation videos carry no robot action vectors. RoboForcing unifies both by projecting hand and gripper keypoints onto a shared 42-slot 2D heatmap grid on the video token lattice and encoding per-view head and wrist camera geometry inside every attention layer via PRoPE.</p>
+      <div class="pill-row">
+        <span class="pill navy">7,227h · 6.18M clips</span>
+        <span class="pill amber">42-Slot Keypoint Heatmaps</span>
+        <span class="pill navy">PRoPE Relative Camera Geometry</span>
+        <span class="pill green">4-Step Self-Rollout DMD</span>
+      </div>
+    </div>
+
+    <div class="kv-sim reveal">
+      <div class="kv-top">
+        <div>
+          <h3>Block-Causal Streaming with Rolling KV Cache</h3>
+          <p>After prefilling the clean initial frame z<sub>0</sub> and caption at &sigma;=0, RoboForcing denoises each 4-frame latent chunk in 4 consistency steps (&sigma;=1.0, 0.90, 0.75, 0.50) without classifier-free guidance, then writes its clean KV state at &sigma;=0. One 81-frame clip needs 1 + 20&times;(4 + 1) = 101 block forwards.</p>
+        </div>
+        <div class="kv-ctrls">
+          <button class="kv-btn" id="kv-toggle">Pause</button>
+          <button class="kv-btn" id="kv-step">Step &rarr;</button>
+        </div>
+      </div>
+
+      <div class="kv-track" id="kv-track" aria-label="Animated streaming chunk KV cache"></div>
+
+      <div class="kv-status">
+        <div class="kv-legend">
+          <span><i class="kv-swatch" style="background:var(--navy)"></i>Clean anchor (z<sub>0</sub> + text)</span>
+          <span><i class="kv-swatch" style="background:#c5d6ea"></i>Cached past chunks</span>
+          <span><i class="kv-swatch" style="background:var(--amber)"></i>Active chunk (4 steps + KV write)</span>
+          <span><i class="kv-swatch" style="background:#ffffff;border:1px dashed var(--line-strong)"></i>Pending future chunks</span>
+        </div>
+        <div class="kv-readout" id="kv-readout">Chunk z1 · Denoise 1/4</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="method">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-kicker">Method &amp; Training Recipe</span>
+      <h2>From Bidirectional Pretraining to 4-Step Self-Rollout Distillation</h2>
+      <p class="sec-desc">Consistency distillation compresses the 40-step causal teacher to 4 steps, and distribution matching distillation (DMD) optimizes the generator on its own rollouts using the stronger bidirectional model as the frozen real score.</p>
+    </div>
+
+    <div class="qual-toolbar reveal">
+      <div class="seg-tabs">
+        <button class="seg-tab on" data-method-tab="arch">Architecture &amp; Conditioning</button>
+        <button class="seg-tab" data-method-tab="recipe">3-Stage Distillation</button>
+        <button class="seg-tab" data-method-tab="mask">Attention Mask</button>
+        <button class="seg-tab" data-method-tab="data">Data &amp; Canvases</button>
+      </div>
+      <span class="stage-hint">click figure for full-resolution view</span>
+    </div>
+
+    <div class="fig-card reveal">
+      <img id="method-img" src="assets/fig/model_overview.webp" alt="RoboForcing architecture and conditioning diagram" data-zoom>
+      <p class="fig-cap" id="method-cap">Unified action conditioning and 30B MoE Video DiT backbone (48 layers, 128 routed experts top-8 + 1 shared expert, 2.91B active params/token). Human hands and robot grippers share a 42-slot 2D keypoint heatmap space injected via zero-initialized layer projections, while PRoPE encodes relative camera geometry in every attention layer.</p>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="results">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-kicker">Quantitative Evaluation</span>
+      <h2>99 Held-Out Cases Across Human and Robot Embodiments</h2>
+      <p class="sec-desc">Evaluated on 30 egocentric human clips, 30 robot benchmark clips, 33 clips from 11 further robot sources, and 6 humanoid clips with identical conditioning inputs and random seeds.</p>
+    </div>
+
+    <div class="qual-toolbar reveal">
+      <div class="seg-tabs">
+        <button class="seg-tab on" data-res-tab="main">Main Benchmark &amp; Paired Gains</button>
+        <button class="seg-tab" data-res-tab="groups">Breakdown by Group</button>
+        <button class="seg-tab" data-res-tab="dynamics">Distillation Dynamics</button>
+      </div>
+    </div>
+
+    <div class="res-panel on" data-res-panel="main">
+      <div class="sub-grid">
+        <div>
+          <div class="table-wrap reveal">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Forwards / chunk</th>
+                  <th>Forwards / clip</th>
+                  <th>Full-frame PSNR (99) &uarr;</th>
+                  <th>Dynamic PSNR (69) &uarr;</th>
+                  <th>Hand PSNR (30) &uarr;</th>
+                  <th>Keypoint Error (30) &darr;</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Bi-SFT (bidirectional)</td>
+                  <td>whole clip</td>
+                  <td>80 (full)</td>
+                  <td><span class="best">20.89</span></td>
+                  <td><span class="best">17.34</span></td>
+                  <td>15.37</td>
+                  <td>0.077</td>
+                </tr>
+                <tr>
+                  <td>Causal-TF (block-causal teacher)</td>
+                  <td>80 (40 steps, CFG=3)</td>
+                  <td>1,621</td>
+                  <td>19.56</td>
+                  <td>15.36</td>
+                  <td>14.93</td>
+                  <td>0.086</td>
+                </tr>
+                <tr>
+                  <td>Causal-CD (4-step consistency)</td>
+                  <td>4 (no CFG)</td>
+                  <td>101</td>
+                  <td>20.28</td>
+                  <td>15.74</td>
+                  <td><span class="best">16.38</span></td>
+                  <td>0.087</td>
+                </tr>
+                <tr class="ours">
+                  <td>RoboForcing (Causal-DMD, 4 steps)</td>
+                  <td>4 (no CFG)</td>
+                  <td>101</td>
+                  <td>20.01</td>
+                  <td>16.06</td>
+                  <td>15.02</td>
+                  <td><span class="best">0.075</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note">Medians across held-out cases. RoboForcing achieves the lowest hand keypoint error of all models (including the bidirectional reference) at 16&times; fewer block forwards than Causal-TF.</p>
+        </div>
+
+        <div>
+          <div class="table-wrap reveal">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th>Paired Comparison (median per-case &Delta;, wins)</th>
+                  <th>Full-frame PSNR &uarr;</th>
+                  <th>Dynamic PSNR &uarr;</th>
+                  <th>Hand PSNR &uarr;</th>
+                  <th>Keypoint Error &darr;</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Bi-SFT vs. Causal-TF</td>
+                  <td class="delta-pos">+1.24 (86/99)</td>
+                  <td class="delta-pos">+1.13 (59/69)</td>
+                  <td class="delta-pos">+0.73 (25/30)</td>
+                  <td class="delta-pos">-0.008 (26/30)</td>
+                </tr>
+                <tr>
+                  <td>Causal-CD vs. Causal-TF</td>
+                  <td class="delta-pos">+0.54 (69/99)</td>
+                  <td class="delta-pos">+0.40 (47/69)</td>
+                  <td class="delta-pos">+1.23 (27/30)</td>
+                  <td class="delta-neg">+0.001 (13/30)</td>
+                </tr>
+                <tr class="ours">
+                  <td>RoboForcing vs. Causal-TF</td>
+                  <td class="delta-pos">+0.45 (63/99)</td>
+                  <td class="delta-pos">+0.36 (46/69)</td>
+                  <td class="delta-pos">+0.75 (22/30)</td>
+                  <td class="delta-pos">-0.011 (23/30)</td>
+                </tr>
+                <tr>
+                  <td>RoboForcing vs. Causal-CD (direct)</td>
+                  <td class="delta-neg">-0.28 (42/99)</td>
+                  <td class="delta-pos">+0.18 (40/69)</td>
+                  <td class="delta-neg">-0.68 (6/30)</td>
+                  <td class="delta-pos">-0.006 (23/30)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note">Computed from matched per-case differences with zero ties. Distribution matching trades slight static pixel smoothing for sharper motion dynamics (+0.18 dB dynamic PSNR) and stronger action following (-0.006 keypoint error, 23/30 wins).</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="res-panel" data-res-panel="groups">
+      <div class="sub-grid">
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>Held-Out Case Group</th>
+                <th>Bi-SFT</th>
+                <th>Causal-TF</th>
+                <th>Causal-CD</th>
+                <th>RoboForcing</th>
+                <th>Per-Case Gain vs. Causal-TF</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Egocentric Human (30)</td>
+                <td>17.49</td>
+                <td>16.69</td>
+                <td>17.72</td>
+                <td>17.22</td>
+                <td class="delta-pos">+0.32 dB (18/30)</td>
+              </tr>
+              <tr class="ours">
+                <td>Robot Benchmarks, 3-view (30)</td>
+                <td>24.49</td>
+                <td>22.15</td>
+                <td>22.36</td>
+                <td>24.03</td>
+                <td class="delta-pos">+1.03 dB (22/30)</td>
+              </tr>
+              <tr>
+                <td>Further Robot Sources (33)</td>
+                <td>20.18</td>
+                <td>18.53</td>
+                <td>19.21</td>
+                <td>18.86</td>
+                <td class="delta-pos">+0.11 dB (18/33)</td>
+              </tr>
+              <tr>
+                <td>Humanoid Sources (6)</td>
+                <td>21.51</td>
+                <td>20.06</td>
+                <td>21.67</td>
+                <td>21.20</td>
+                <td class="delta-pos">+0.88 dB (5/6)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="fig-card">
+          <img src="assets/fig/fig_dots.webp" alt="Per-case full-frame PSNR gain over Causal-TF by group" data-zoom>
+          <p class="fig-cap">Per-case full-frame PSNR gain over Causal-TF across all four evaluation groups. Each dot is one held-out case and each horizontal bar marks the group median.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="res-panel" data-res-panel="dynamics">
+      <div class="fig-card">
+        <img src="assets/fig/fig_progress.webp" alt="Intermediate distillation checkpoints for Causal-CD and Causal-DMD" data-zoom>
+        <p class="fig-cap">Training dynamics across intermediate checkpoints. Left: median full-frame PSNR gain over Causal-TF on 99 cases. Right: hand keypoint error on 30 human cases, dropping from 0.085 at iteration 20 down to 0.075 at iteration 900, below both Causal-TF and Bi-SFT.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="comparisons">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-kicker">Qualitative &amp; External Comparisons</span>
+      <h2>Terminal-Frame Fidelity and Action Controllability</h2>
+      <p class="sec-desc">Compare all five stages at frame 80 (after 20 autoregressive chunks) and inspect hand-following precision against Cosmos3 Nano and Super.</p>
+    </div>
+
+    <div class="qual-toolbar reveal">
+      <div class="seg-tabs">
+        <button class="seg-tab on" data-qual-group="human">Egocentric Human</button>
+        <button class="seg-tab" data-qual-group="robot">Robot Benchmark</button>
+        <button class="seg-tab" data-qual-group="further">Further Robot Sources</button>
+      </div>
+      <span class="stage-hint">frame 80 / 3.3s · click any tile to zoom</span>
+    </div>
+
+    <div class="qual-grid-5 reveal">
+      <div class="tile"><div class="tile-head">Ground Truth</div><img id="q-gt" src="assets/qual/human-gt.webp" alt="Ground truth frame 80" data-zoom></div>
+      <div class="tile"><div class="tile-head">Bi-SFT</div><img id="q-bi" src="assets/qual/human-bi.webp" alt="Bi-SFT frame 80" data-zoom></div>
+      <div class="tile"><div class="tile-head">Causal-TF (40-step)</div><img id="q-tf" src="assets/qual/human-tf.webp" alt="Causal-TF frame 80" data-zoom></div>
+      <div class="tile"><div class="tile-head">Causal-CD (4-step)</div><img id="q-cd" src="assets/qual/human-cd.webp" alt="Causal-CD frame 80" data-zoom></div>
+      <div class="tile ours"><div class="tile-head">RoboForcing (4-step)</div><img id="q-dmd" src="assets/qual/human-dmd.webp" alt="RoboForcing frame 80" data-zoom></div>
+    </div>
+    <p class="table-note" id="qual-desc">Egocentric human manipulation (held-out clip, frame 80 / 3.3s, head-only canvas 416&times;240 with overlaid 2D hand keypoints).</p>
+
+    <div class="swipe-box reveal">
+      <div class="swipe-bar">
+        <h3>Interactive Frame-80 Swipe Comparison</h3>
+        <div class="seg-tabs">
+          <button class="seg-tab on" data-swipe-base="gt">vs. Ground Truth</button>
+          <button class="seg-tab" data-swipe-base="tf">vs. Causal-TF</button>
+          <button class="seg-tab" data-swipe-base="cd">vs. Causal-CD</button>
+        </div>
+      </div>
+      <div class="swipe-stage" id="swipe-stage" style="--pos:50%">
+        <img id="swipe-right-img" src="assets/qual/human-dmd.webp" alt="RoboForcing output">
+        <img class="top" id="swipe-left-img" src="assets/qual/human-gt.webp" alt="Baseline comparison">
+        <div class="swipe-line"></div>
+        <div class="swipe-knob">&harr;</div>
+        <span class="swipe-tag l" id="swipe-left-tag">Ground Truth</span>
+        <span class="swipe-tag r">RoboForcing (4-step)</span>
+      </div>
+    </div>
+
+    <div class="sec-head reveal" style="margin-top:56px;">
+      <span class="sec-kicker">Action Controllability Benchmark</span>
+      <h2>Hand Keypoint Tracking vs. Cosmos3</h2>
+      <p class="sec-desc">On all 30 held-out egocentric human clips (40 evaluated frames each), RoboForcing achieves lower WiLoR hand keypoint error than both Cosmos3 Nano and Cosmos3 Super on every single case (30/30 wins).</p>
+    </div>
+
+    <div class="cosmos-split reveal">
+      <div class="fig-card">
+        <img src="assets/fig/fig_cosmos.webp" alt="Per-case hand keypoint error on 30 human cases vs Cosmos3" data-zoom>
+        <p class="fig-cap">Per-case hand keypoint error across 30 held-out human videos sorted by RoboForcing error. Dotted curve marks WiLoR run directly on ground-truth video (0.048).</p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Keypoint Error &darr;</th>
+              <th>RoboForcing Wins</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Earlier ckpt (no keypoints)</td>
+              <td>0.279</td>
+              <td>n/a</td>
+            </tr>
+            <tr>
+              <td>Cosmos3 Super</td>
+              <td>0.245</td>
+              <td class="delta-pos">30 / 30</td>
+            </tr>
+            <tr>
+              <td>Cosmos3 Nano</td>
+              <td>0.230</td>
+              <td class="delta-pos">30 / 30</td>
+            </tr>
+            <tr>
+              <td>Bi-SFT (bidirectional)</td>
+              <td>0.077</td>
+              <td class="delta-pos">19 / 30</td>
+            </tr>
+            <tr class="ours">
+              <td>RoboForcing (4-step)</td>
+              <td><span class="best">0.075</span></td>
+              <td>n/a</td>
+            </tr>
+            <tr class="ref-row">
+              <td>WiLoR on Ground Truth (ref.)</td>
+              <td>0.048</td>
+              <td>n/a</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="qual-toolbar reveal">
+      <div class="seg-tabs">
+        <button class="seg-tab on" data-cosmos-case="1">Human Case 1</button>
+        <button class="seg-tab" data-cosmos-case="2">Human Case 2</button>
+        <button class="seg-tab" data-cosmos-case="4">Human Case 4</button>
+      </div>
+      <span class="stage-hint">frame 42 · WiLoR detected skeletons overlaid</span>
+    </div>
+
+    <div class="qual-grid-4 reveal">
+      <div class="tile"><div class="tile-head">Ground Truth</div><img id="c-gt" src="assets/cosmos/case-1-gt.webp" alt="Ground truth with annotated keypoints" data-zoom></div>
+      <div class="tile ours"><div class="tile-head">RoboForcing (4-step)</div><img id="c-dmd" src="assets/cosmos/case-1-dmd.webp" alt="RoboForcing with WiLoR skeleton" data-zoom></div>
+      <div class="tile"><div class="tile-head">Cosmos3 Nano</div><img id="c-nano" src="assets/cosmos/case-1-nano.webp" alt="Cosmos3 Nano with WiLoR skeleton" data-zoom></div>
+      <div class="tile"><div class="tile-head">Cosmos3 Super</div><img id="c-super" src="assets/cosmos/case-1-super.webp" alt="Cosmos3 Super with WiLoR skeleton" data-zoom></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="bibtex">
+  <div class="wrap reveal">
+    <div class="sec-head">
+      <span class="sec-kicker">Citation</span>
+      <h2>BibTeX</h2>
+    </div>
+    <pre class="bib-box"><button class="copy-btn" id="copy-bib">Copy</button><code id="bib-code">@misc{roboforcing2026,
+  title  = {RoboForcing: Streaming Action-Conditioned Video World Model for Human and Robot Interactions},
+  author = {To be announced},
+  year   = {2026},
+  note   = {Project page}
+}</code></pre>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">RoboForcing · Project Page · Metadata and release links will be updated upon publication.</div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged image preview">
+  <img id="lightbox-img" alt="">
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
