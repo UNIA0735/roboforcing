@@ -3,13 +3,13 @@
 (function () {
   'use strict';
   var T = 8.5;
-  var INK = '#33383D', SUB = '#7D848A', LINE = '#8F969C', HAIR = '#E3E6E9';
-  var SAGE = { fill: '#E8ECE3', stroke: '#97A38D', accent: '#69785F' };
-  var MAUVE = { fill: '#EEE9F1', stroke: '#A398AE', accent: '#75688B' };
-  var SAND = { fill: '#F2ECE3', stroke: '#BCAA8E', accent: '#967F5C' };
-  var ROSE = { fill: '#F3E8E5', stroke: '#C2A19A', accent: '#9D7269' };
-  var SLATE = { fill: '#3E4750', stroke: '#3E4750', accent: '#D8C7AA' };
-  var NEUT = { fill: '#F7F8F9', stroke: '#B0B6BC', accent: LINE };
+  var INK = '#11161C', SUB = '#525E6E', LINE = '#64748B', HAIR = '#E2E5EB';
+  var SAGE = { fill: '#F0FDFA', stroke: '#5EEAD4', accent: '#0D9488' };
+  var MAUVE = { fill: '#EFF6FF', stroke: '#93C5FD', accent: '#1D4ED8' };
+  var SAND = { fill: '#FFFBEB', stroke: '#FCD34D', accent: '#D97706' };
+  var ROSE = { fill: '#FFF1F2', stroke: '#FDA4AF', accent: '#E11D48' };
+  var SLATE = { fill: '#0F141A', stroke: '#1E293B', accent: '#38BDF8' };
+  var NEUT = { fill: '#FFFFFF', stroke: '#CBD5E1', accent: LINE };
 
   var STAGES = {
     bisft: {
@@ -131,7 +131,8 @@
       dots.push({ k: k, path: path(pts), win: win });
     }
 
-    s += rect(0, 0, 1800, 740, '#FFFFFF');
+    s += rect(0, 0, 1800, 740, '#FAF9F6');
+    for (var bgx = 60; bgx < 1800; bgx += 60) s += line(bgx, 0, bgx, 740, '#ECEFF4', 0.8);
 
     // Left / Right headers
     s += text2(36, 48, '(a) 三阶段训练与蒸馏配方（点击卡片查看指标）', '(a) Three-Stage Distillation Recipe (click any stage)', 22, INK, 700, 'start') +
@@ -152,11 +153,11 @@
     function stageCard(id, x, y, w, h, role, titleZh, titleEn, sub, badge, dark) {
       return '<g class="rf-stage-hit rf-ptr" data-stage="' + id + '">' +
         rect(x, y, w, h, role.fill, role.stroke, dark ? 2.6 : 2.0, 14) +
-        rect(x + 18, y + 16, 32, 5, role.accent, 0, 0, 2.5) +
+        rect(x, y + 12, 4, h - 24, role.accent, 0, 0, 2) +
         text2(x + 18, y + 58, titleZh, titleEn, 24, dark ? '#FFFFFF' : INK, 700, 'start') +
-        text(x + 18, y + 90, sub, 17, dark ? '#D8C7AA' : role.accent, 700, 'start') +
+        text(x + 18, y + 90, sub, 17, dark ? '#38BDF8' : role.accent, 700, 'start') +
         text(x + 18, y + 118, badge, 15, dark ? '#C9D0D6' : SUB, 500, 'start') +
-        rect(x, y, w, h, 'none', '#33383D', 3.4, 14, ' data-sel="' + id + '" opacity="0"') +
+        rect(x, y, w, h, 'none', '#1D4ED8', 3.4, 10, ' data-sel="' + id + '" opacity="0"') +
         '</g>';
     }
 
@@ -187,20 +188,20 @@
         'Summary: 4-step Causal-DMD uses frozen Bi-SFT real scores directly on self-rollout latents, cutting forwards 16× vs. Causal-TF.', 16, SUB, 500, 'start');
 
     // === RIGHT PANEL: SELF-ROLLOUT BIDIRECTIONAL SCORE MATCHING ===
-    s += rect(1070, 96, 694, 612, '#FAFBF9', HAIR, 1.8, 16);
+    s += rect(1070, 96, 694, 612, '#FFFFFF', '#CBD5E1', 1.6, 10);
 
     // Top: Generator Self-Rollout
     s += rect(1100, 128, 210, 86, SLATE.fill, SLATE.stroke, 2.0, 12) +
       text2(1205, 166, '4 步因果生成器', '4-Step Generator', 20, '#FFFFFF', 700, 'middle') +
-      text(1205, 194, 'G_θ (Causal-DMD)', 15, '#D8C7AA', 600, 'middle');
-    ring('r-gen', 1100, 128, 210, 86, '#D8C7AA', [[0, 1.8], [6.4, 8.2]]);
+      text(1205, 194, 'G_θ (Causal-DMD)', 15, '#38BDF8', 600, 'middle');
+    ring('r-gen', 1100, 128, 210, 86, '#38BDF8', [[0, 1.8], [6.4, 8.2]]);
 
     // Rollout chunks z0..z4
     s += arrow([[1310, 171], [1352, 171]], SLATE.fill, 2.4);
     s += text2(1545, 126, '自回放生成轨迹（带暴露误差）', 'Self-Rollout Trajectory', 16, SUB, 600, 'middle');
     for (var zi = 0; zi < 5; zi++) {
       var zx = 1356 + zi * 74;
-      var zfill = zi === 0 ? '#4A545E' : '#E7EAED';
+      var zfill = zi === 0 ? '#1D4ED8' : '#E7EAED';
       s += rect(zx, 140, 62, 62, zfill, '#9AA3AB', 1.5, 8, ' data-k="rz' + zi + '"') +
         text(zx + 31, 178, 'z' + zi, 20, zi === 0 ? '#FFFFFF' : INK, 700, 'middle');
     }
@@ -306,7 +307,7 @@
       for (var zi = 1; zi <= 4; zi++) {
         var active = env(t, [[0.3 + zi * 0.35, 1.3 + zi * 0.35]], 0.12, 0.25);
         if (el['rz' + zi]) {
-          el['rz' + zi][0].setAttribute('fill', active > 0.35 ? '#7F8C75' : '#E7EAED');
+          el['rz' + zi][0].setAttribute('fill', active > 0.35 ? '#0D9488' : '#E7EAED');
         }
       }
     }

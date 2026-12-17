@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RoboForcing: Streaming Action-Conditioned Video World Model</title>
-  <meta name="description" content="RoboForcing is a 30B-A3B MoE streaming action-conditioned video world model trained on 7,227 hours of human and robot videos with unified 42D keypoint and PRoPE camera conditioning.">
+  <title>RoboForcing: Real-Time Action-Conditioned Robotic World Model</title>
+  <meta name="description" content="RoboForcing is a 30B-A3B MoE 4-step causal action-conditioned video world model trained across 7,227 hours of human and robot manipulation videos.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="styles.css">
   <script src="assets/js/lang-init.js"></script>
@@ -15,26 +15,27 @@
   <div class="wrap">
     <a class="brand" href="#">
       <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
-        <rect width="64" height="64" rx="14" fill="#4A545E"/>
-        <rect x="11" y="24" width="9" height="16" rx="2.5" fill="#97A38D"/>
-        <rect x="23" y="20" width="9" height="24" rx="2.5" fill="#C7CDD2"/>
-        <rect x="35" y="16" width="9" height="32" rx="2.5" fill="#FFFFFF"/>
-        <rect x="47" y="13" width="6" height="38" rx="2.5" fill="#D8C7AA"/>
+        <rect width="64" height="64" rx="12" fill="#0F141A"/>
+        <rect x="12" y="26" width="9" height="16" rx="2" fill="#0D9488"/>
+        <rect x="24" y="20" width="9" height="24" rx="2" fill="#60A5FA"/>
+        <rect x="36" y="14" width="9" height="34" rx="2" fill="#FFFFFF"/>
+        <rect x="48" y="12" width="5" height="38" rx="2" fill="#F59E0B"/>
       </svg>
       <span>RoboForcing</span>
+      <span class="brand-tag">30B-A3B</span>
     </a>
     <div class="right">
       <div class="links">
         <a href="#overview"><span lang="en">Overview</span><span lang="zh">概览</span></a>
-        <a href="#method"><span lang="en">Method</span><span lang="zh">方法</span></a>
-        <a href="#streaming"><span lang="en">Streaming</span><span lang="zh">实时流式</span></a>
-        <a href="#results"><span lang="en">Comparisons</span><span lang="zh">对比演示</span></a>
-        <a href="#benchmarks"><span lang="en">Results</span><span lang="zh">评测结果</span></a>
+        <a href="#architecture"><span lang="en">Architecture</span><span lang="zh">架构</span></a>
+        <a href="#teleop"><span lang="en">Teleop Stream</span><span lang="zh">实时遥操</span></a>
+        <a href="#rollouts"><span lang="en">Rollouts</span><span lang="zh">跨具身对比</span></a>
+        <a href="#benchmarks"><span lang="en">Benchmarks</span><span lang="zh">评测</span></a>
         <a href="#bibtex"><span lang="en">BibTeX</span><span lang="zh">引用</span></a>
       </div>
       <div class="lang" id="langsw">
+        <button type="button" data-lang="en">EN</button>
         <button type="button" data-lang="zh">中文</button>
-        <button type="button" data-lang="en">English</button>
       </div>
     </div>
   </div>
@@ -42,256 +43,343 @@
 
 <header class="hero">
   <div class="wrap">
-    <div class="pname">RoboForcing</div>
-    <h1>
-      <span lang="en">One action space, <span class="grad">real-time video worlds</span> across embodiments</span>
-      <span lang="zh">一套动作空间，<span class="grad">跨具身实时视频世界模型</span></span>
-    </h1>
-    <p class="lead">
-      <span lang="en">A 30B Mixture-of-Experts video diffusion transformer (2.9B active params/token) trained on 7,227 hours of human and robot manipulation videos, distilled into a 4-step block-causal streaming world model via self-rollout distribution matching.</span>
-      <span lang="zh">基于 30B 稀疏混合专家视频扩散主干（每 token 仅激活 2.9B 参数），在 7,227 小时人手与机器人交互视频上联合训练，并经三阶段自回放分布匹配蒸馏为 4 步块因果流式世界模型。</span>
-    </p>
-    <div class="authors">
-      <span lang="en">RoboForcing Team</span>
-      <span lang="zh">RoboForcing 研发团队</span>
-    </div>
-    <div class="btns">
-      <a class="btn" href="#streaming">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>
-        <span lang="en">Interactive Demos</span><span lang="zh">交互演示</span>
-      </a>
-      <span class="btn btn-ghost">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg>
-        <span lang="en">Technical Report</span><span lang="zh">技术报告</span>
-        <span class="tag">soon</span>
-      </span>
-      <span class="btn btn-ghost">
-        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
-        <span lang="en">Code</span><span lang="zh">代码</span>
-        <span class="tag">soon</span>
-      </span>
-      <span class="btn btn-ghost">
-        <span lang="en">Weights (30B-A3B)</span><span lang="zh">模型权重</span>
-        <span class="tag">soon</span>
-      </span>
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span lang="en">4-Step Causal Robotic World Model</span>
+          <span lang="zh">4 步块因果机器人世界模型</span>
+        </span>
+        <h1>
+          <span lang="en">Real-Time <span class="hl">Action-Conditioned</span> Video Worlds for Manipulation</span>
+          <span lang="zh">面向灵巧操作的<span class="hl">实时动作条件</span>视频世界模型</span>
+        </h1>
+        <p class="hero-lead">
+          <span lang="en">RoboForcing unifies human hands and multi-embodiment robot grippers inside a shared 42-slot 2D keypoint and PRoPE camera space, distilling a 30B-A3B MoE video backbone into a 4-step causal streaming generator via self-rollout distribution matching.</span>
+          <span lang="zh">RoboForcing 通过统一 42 槽位 2D 关键点与逐视角 PRoPE 相机几何，将人手与多构型机器人纳入同一控制空间，并经自回放分布匹配把 30B-A3B 稀疏 MoE 视频主干蒸馏为 4 步实时因果生成器。</span>
+        </p>
+        <div class="hero-meta">
+          <span lang="en">RoboForcing Team · 7,227h Human + Robot Corpus · 24 fps Streaming</span>
+          <span lang="zh">RoboForcing 研发团队 · 7,227 小时跨具身语料 · 24 fps 实时推演</span>
+        </div>
+        <div class="hero-btns">
+          <a class="btn" href="#teleop">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>
+            <span lang="en">Launch Teleop Demo</span><span lang="zh">查看遥操演示</span>
+          </a>
+          <a class="btn btn-sec" href="#architecture">
+            <span lang="en">Explore Architecture</span><span lang="zh">交互式架构</span>
+          </a>
+          <span class="btn btn-soon">
+            <span lang="en">Paper</span><span lang="zh">论文</span>
+            <span class="tag">soon</span>
+          </span>
+          <span class="btn btn-soon">
+            <span lang="en">Code &amp; Weights</span><span lang="zh">代码与权重</span>
+            <span class="tag">soon</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="monitor reveal">
+        <div class="monitor-bar">
+          <span class="monitor-dots"><span class="monitor-live"></span><span>ROBOFORCING // LIVE STREAM + ROLLOUTS</span></span>
+          <span>4-STEP · NO CFG</span>
+        </div>
+        <video src="assets/videos/teaser.mp4" poster="assets/videos/teaser_poster.webp" autoplay muted loop playsinline controls preload="auto"></video>
+        <div class="monitor-foot">
+          <span lang="en">Left: live real-robot 3-view streaming (AgiBot G1). Right: 4-step rollouts across human, dual-arm, single-arm, and humanoid embodiments.</span>
+          <span lang="zh">左：AgiBot G1 真机三视角实时流式生成；右：人手、双臂、单臂与人形四类具身 4 步预测。</span>
+        </div>
+      </div>
     </div>
 
-    <div class="teaser reveal">
-      <video src="assets/videos/teaser.mp4" poster="assets/videos/teaser_poster.webp" autoplay muted loop playsinline controls preload="auto"></video>
-    </div>
-    <div class="cap">
-      <span lang="en">Highlight reel: live 4-step causal streaming on a real dual-arm robot (left) and cross-embodiment 4-step rollouts across human, dual-arm, single-arm, and humanoid embodiments (right).</span>
-      <span lang="zh">演示总览：左侧为真实双臂机械手 4 步块因果流式生成，右侧为跨人手、双臂、单臂与人形四类具身的 4 步自回归预测。</span>
-    </div>
-
-    <div class="stats">
-      <div class="stat reveal">
-        <div><span class="num" data-count="30" data-suffix="B">30B</span><span class="unit">/ 2.9B</span></div>
-        <div class="desc"><span lang="en">MoE total / active params<br>(top-8 of 128 experts)</span><span lang="zh">MoE 总参数 / 激活参数<br>（128 专家 Top-8 路由）</span></div>
+    <div class="spec-strip reveal">
+      <div class="spec-cell">
+        <span class="spec-k"><span lang="en">MoE Capacity / Active</span><span lang="zh">稀疏 MoE 参数</span></span>
+        <div class="spec-v"><span data-count="30" data-suffix="B">30B</span><span class="unit">/ 2.91B</span></div>
+        <span class="spec-sub"><span lang="en">Top-8 of 128 routed + 1 shared expert</span><span lang="zh">128 路由专家 Top-8 + 1 共享专家</span></span>
       </div>
-      <div class="stat reveal">
-        <div><span class="num" data-count="16" data-suffix="×">16×</span></div>
-        <div class="desc"><span lang="en">Fewer block forwards<br>(101 vs. 1,621 teacher)</span><span lang="zh">块前向减少倍数<br>（101 对比 40 步教师 1,621）</span></div>
+      <div class="spec-cell">
+        <span class="spec-k"><span lang="en">Inference Speedup</span><span lang="zh">推理前向加速</span></span>
+        <div class="spec-v cobalt"><span data-count="16" data-suffix="×">16×</span></div>
+        <span class="spec-sub"><span lang="en">101 block forwards/clip vs. 1,621 teacher</span><span lang="zh">101 次块前向 对比 40 步教师 1,621 次</span></span>
       </div>
-      <div class="stat reveal">
-        <div><span class="num good" data-count="69.4" data-dec="1" data-prefix="-" data-suffix="%">-69.4%</span></div>
-        <div class="desc"><span lang="en">Lower hand error vs. Cosmos3<br>(0.075 · 30/30 wins)</span><span lang="zh">手部误差低于 Cosmos3<br>（0.075 · 30/30 全胜）</span></div>
+      <div class="spec-cell">
+        <span class="spec-k"><span lang="en">Hand Tracking vs. Cosmos3</span><span lang="zh">手部误差对比 Cosmos3</span></span>
+        <div class="spec-v teal"><span data-count="69.4" data-dec="1" data-prefix="-" data-suffix="%">-69.4%</span></div>
+        <span class="spec-sub"><span lang="en">0.075 error vs. 0.230 / 0.245 (30/30 wins)</span><span lang="zh">0.075 对比 0.230 / 0.245（30/30 全胜）</span></span>
       </div>
-      <div class="stat reveal">
-        <div><span class="num good" data-count="0.45" data-dec="2" data-prefix="+" data-suffix=" dB">+0.45 dB</span></div>
-        <div class="desc"><span lang="en">Median PSNR over teacher<br>(4-step beats 40-step, 63/99)</span><span lang="zh">中位 PSNR 超越教师<br>（4 步胜 40 步，63/99 胜）</span></div>
-      </div>
-      <div class="stat reveal">
-        <div><span class="num" data-count="7227" data-fmt="comma">7,227</span><span class="unit">h</span></div>
-        <div class="desc"><span lang="en">Human &amp; robot videos<br>(6.18M clips, 12 groups)</span><span lang="zh">人手与机器人训练视频<br>（618 万段，12 类来源）</span></div>
+      <div class="spec-cell">
+        <span class="spec-k"><span lang="en">4-Step vs. 40-Step Teacher</span><span lang="zh">4 步超越 40 步教师</span></span>
+        <div class="spec-v teal"><span data-count="0.45" data-dec="2" data-prefix="+" data-suffix=" dB">+0.45 dB</span></div>
+        <span class="spec-sub"><span lang="en">Median full-frame PSNR gain (63/99 wins)</span><span lang="zh">99 样本中位全帧 PSNR 增益（63/99 胜）</span></span>
       </div>
     </div>
   </div>
 </header>
 
-<section id="overview">
+<section class="chap" id="overview">
   <div class="wrap reveal">
-    <h2>
-      <span class="k"><span lang="en">OVERVIEW</span><span lang="zh">概览</span></span>
-      <span lang="en">One action interface across heterogeneous embodiments</span>
-      <span lang="zh">一套动作接口贯通人手与多构型机器人</span>
-    </h2>
-    <p class="body">
-      <span lang="en">Robot datasets live in incompatible joint and gripper spaces, while egocentric human manipulation videos carry no robot action vectors at all. RoboForcing bridges both by projecting human hands and robot grippers onto a shared 42-slot 2D keypoint heatmap grid aligned with video tokens, and encoding per-view head and wrist camera geometry inside every attention layer via parameter-free PRoPE.</span>
-      <span lang="zh">不同机器人数据集的关节与夹爪自由度互不兼容，而第一视角人手操作视频没有机器人动作向量。RoboForcing 把人手与各类机器人夹爪统一投影到与视频 token 对齐的 42 槽位 2D 关键点热图空间，并通过无参数 PRoPE 在每层注意力中显式编码头部与双腕相机的相对几何。</span>
+    <div class="chap-head">
+      <span class="chap-num">01 // OVERVIEW</span>
+      <h2>
+        <span lang="en">Three design pillars for cross-embodiment world modeling</span>
+        <span lang="zh">跨具身实时世界模型的三项核心设计</span>
+      </h2>
+    </div>
+    <p class="chap-desc">
+      <span lang="en">Heterogeneous robots use incompatible joint spaces while human manipulation datasets lack robot actions entirely. RoboForcing resolves this mismatch in pixel-aligned geometry and compresses multi-step video diffusion into real-time causal inference.</span>
+      <span lang="zh">不同机器人平台关节空间互不兼容，第一视角人手数据缺少机械臂动作向量。RoboForcing 在像素对齐的几何空间统一控制接口，并将多步视频扩散压缩为实时块因果推演。</span>
     </p>
-    <p class="body">
-      <span lang="en">To run in real time without exposure-bias drift, we distill the 40-step block-causal teacher into a 4-step consistency generator without classifier-free guidance, then refine it via self-rollout distribution matching (DMD) guided by the stronger bidirectional teacher.</span>
-      <span lang="zh">为兼顾实时生成与长时程稳定性，我们先把 40 步块因果教师蒸馏为无 CFG 的 4 步一致性生成器，再借力更强的双向教师在生成器自身回放轨迹上做分布匹配（DMD），消除自回归曝光偏差。</span>
-    </p>
-    <div class="pill-row">
-      <span class="pill sage"><span lang="en">42-Slot 2D Keypoint Heatmaps</span><span lang="zh">统一 42 槽位 2D 关键点热图</span></span>
-      <span class="pill rose"><span lang="en">PRoPE Multi-View Camera Geometry</span><span lang="zh">逐视角 PRoPE 相对相机几何</span></span>
-      <span class="pill mauve"><span lang="en">30B-A3B Sparse MoE Video DiT</span><span lang="zh">30B-A3B 稀疏 MoE 视频主干</span></span>
-      <span class="pill sand"><span lang="en">4-Step Self-Rollout DMD (No CFG)</span><span lang="zh">4 步无 CFG 自回放 DMD 蒸馏</span></span>
+    <div class="feat-grid">
+      <div class="feat-card teal">
+        <span class="feat-tag"><span lang="en">Pillar 01 · Action Interface</span><span lang="zh">支柱 01 · 统一动作接口</span></span>
+        <h3><span lang="en">Canonical 42D 2D Keypoint Heatmaps</span><span lang="zh">统一 42 槽位 2D 关键点热图</span></h3>
+        <p>
+          <span lang="en">Projects human hands (42 keypoints) and robot grippers onto one shared token-aligned heatmap space, injected via zero-initialized residual projections across DiT layers.</span>
+          <span lang="zh">将人手 42 个关键点与各类机械夹爪映射至同一视频 token 热图空间，通过零初始化残差逐层注入主干。</span>
+        </p>
+      </div>
+      <div class="feat-card">
+        <span class="feat-tag"><span lang="en">Pillar 02 · Multi-View Geometry</span><span lang="zh">支柱 02 · 多视角相机几何</span></span>
+        <h3><span lang="en">Per-View PRoPE Camera Encoding</span><span lang="zh">逐视角 PRoPE 投影旋转编码</span></h3>
+        <p>
+          <span lang="en">Applies exact per-camera SE(3) extrinsics and intrinsics directly to attention Q/K tokens, keeping head and dual-wrist views geometrically consistent in one forward pass.</span>
+          <span lang="zh">将各相机 SE(3) 外参与内参无参数施加于注意力 Q/K，单次前向即可同步保持头部与双腕视角的几何一致。</span>
+        </p>
+      </div>
+      <div class="feat-card amber">
+        <span class="feat-tag"><span lang="en">Pillar 03 · Causal Distillation</span><span lang="zh">支柱 03 · 自回放蒸馏</span></span>
+        <h3><span lang="en">4-Step Self-Rollout DMD (No CFG)</span><span lang="zh">4 步无 CFG 自回放 DMD</span></h3>
+        <p>
+          <span lang="en">Consistency distillation cuts 40 steps to 4; bidirectional score matching optimizes the generator on its own rollouts, eliminating exposure-bias drift while beating the teacher.</span>
+          <span lang="zh">一致性蒸馏把 40 步压至 4 步，再以双向教师真实评分在自回放轨迹上纠偏，彻底消除曝光偏差并超越教师。</span>
+        </p>
+      </div>
     </div>
   </div>
 </section>
 
-<section id="method">
+<section class="chap" id="architecture">
   <div class="wrap">
-    <h2 class="reveal">
-      <span class="k"><span lang="en">METHOD · INTERACTIVE DIAGRAMS</span><span lang="zh">方法 · 交互式结构图</span></span>
-      <span lang="en">How RoboForcing works</span>
-      <span lang="zh">核心架构与蒸馏机制</span>
-    </h2>
+    <div class="chap-head reveal">
+      <span class="chap-num">02 // ARCHITECTURE</span>
+      <h2>
+        <span lang="en">Interactive blueprints &amp; 4-step causal denoising</span>
+        <span lang="zh">交互式蓝图架构与 4 步因果去噪机制</span>
+      </h2>
+    </div>
 
     <div class="toolbar reveal">
       <div class="tabs" role="tablist">
-        <button type="button" class="on" data-fig-tab="arch"><span lang="en">Architecture &amp; MoE</span><span lang="zh">系统与 MoE 架构</span></button>
-        <button type="button" data-fig-tab="distill"><span lang="en">3-Stage Distillation</span><span lang="zh">三阶段蒸馏与 DMD</span></button>
-        <button type="button" data-fig-tab="mask"><span lang="en">Causal Attention Mask</span><span lang="zh">块因果注意力掩码</span></button>
-        <button type="button" data-fig-tab="data"><span lang="en">Data &amp; Canvases</span><span lang="zh">训练数据与画布</span></button>
+        <button type="button" class="on" data-fig-tab="arch"><span lang="en">System &amp; 30B MoE</span><span lang="zh">系统与 MoE 主干</span></button>
+        <button type="button" data-fig-tab="distill"><span lang="en">3-Stage Distillation</span><span lang="zh">三阶段蒸馏</span></button>
+        <button type="button" data-fig-tab="mask"><span lang="en">Causal Attention Mask</span><span lang="zh">块因果掩码</span></button>
+        <button type="button" data-fig-tab="data"><span lang="en">7,227h Corpus &amp; Views</span><span lang="zh">语料与视角</span></button>
       </div>
-      <span class="hint"><span lang="en">interactive vector diagrams · switch &amp; hover</span><span lang="zh">全矢量交互图 · 支持切换与悬停查看</span></span>
+      <span class="hint"><span lang="en">interactive SVG blueprints · click or hover</span><span lang="zh">交互式矢量蓝图 · 支持切换与悬停</span></span>
     </div>
 
     <div class="figbox reveal" id="figbox"></div>
     <p class="figcap" id="figcap"></p>
 
-    <div class="kv reveal">
-      <div class="kv-head">
+    <!-- Original 4-Step Chunk Denoising Stepper + Forward Race + Curved Causal Attention Arcs -->
+    <div class="denoise-deck reveal" id="denoise-deck">
+      <div class="dd-head">
         <div>
-          <h3><span lang="en">Rolling KV cache, one 4-frame chunk at a time</span><span lang="zh">滚动 KV 缓存，逐块生成 4 帧</span></h3>
-          <div class="figcap">
-            <span lang="en">After prefilling clean anchor z₀ and text at σ=0, each 4-frame latent chunk denoises in 4 consistency steps (σ=1.0, 0.90, 0.75, 0.50) without CFG and commits its clean KV state. One 81-frame clip takes 1 + 20×(4 + 1) = 101 block forwards.</span>
-            <span lang="zh">以 σ=0 预填充干净锚帧 z₀ 与文本后，每个 4 帧潜变量块经 4 步无 CFG 去噪（σ=1.0, 0.90, 0.75, 0.50）并以 σ=0 写入 KV 缓存。整段 81 帧仅需 1 + 20×(4 + 1) = 101 次块前向。</span>
-          </div>
+          <h3>
+            <span lang="en">4-Step Chunk Denoising &amp; Causal KV Fan-In</span>
+            <span lang="zh">4 步潜变量块去噪与因果 KV 汇聚弧</span>
+          </h3>
+          <p>
+            <span lang="en">Inspect how each 4-frame latent chunk clears noise across 4 consistency steps without CFG before committing its clean KV state at σ=0, while attending backward across cached history via curved causal arcs.</span>
+            <span lang="zh">观察每个 4 帧潜变量块如何在 4 步无 CFG 去噪中逐级清除噪声并以 σ=0 写入 KV，同时通过下方因果弧线回溯历史帧。</span>
+          </p>
         </div>
         <div class="rf-ctl-group">
-          <button type="button" class="rf-pill" id="kv-toggle"><span lang="en">Pause</span><span lang="zh">暂停</span></button>
-          <button type="button" class="rf-pill" id="kv-step"><span lang="en">Step →</span><span lang="zh">单步 →</span></button>
+          <button type="button" class="rf-pill" id="dd-toggle"><span lang="en">Pause</span><span lang="zh">暂停</span></button>
+          <button type="button" class="rf-pill" id="dd-next"><span lang="en">Next Step →</span><span lang="zh">下一步 →</span></button>
         </div>
       </div>
-      <div class="row" id="kvrow"></div>
-      <div class="legend">
-        <span><i class="sw-anc"></i><span lang="en">Clean anchor z₀</span><span lang="zh">干净锚帧 z₀</span></span>
-        <span><i class="sw-txt"></i><span lang="en">Text prompt</span><span lang="zh">文本条件</span></span>
-        <span><i class="sw-win"></i><span lang="en">Cached clean KV chunks</span><span lang="zh">已缓存历史干净块</span></span>
-        <span><i class="sw-cur"></i><span lang="en">Active chunk (4-step denoise)</span><span lang="zh">当前块（4 步去噪中）</span></span>
-        <span class="count" id="kvcount"></span>
+
+      <div class="dd-top">
+        <div class="dd-stepper">
+          <div class="dd-step active">
+            <canvas width="112" height="84"></canvas>
+            <div class="st-lbl">Step 1</div>
+            <div class="st-sig">σ = 1.00</div>
+          </div>
+          <div class="dd-step">
+            <canvas width="112" height="84"></canvas>
+            <div class="st-lbl">Step 2</div>
+            <div class="st-sig">σ = 0.90</div>
+          </div>
+          <div class="dd-step">
+            <canvas width="112" height="84"></canvas>
+            <div class="st-lbl">Step 3</div>
+            <div class="st-sig">σ = 0.75</div>
+          </div>
+          <div class="dd-step">
+            <canvas width="112" height="84"></canvas>
+            <div class="st-lbl">Step 4</div>
+            <div class="st-sig">σ = 0.50</div>
+          </div>
+          <div class="dd-step commit">
+            <canvas width="112" height="84"></canvas>
+            <div class="st-lbl">KV Commit</div>
+            <div class="st-sig">σ = 0.00</div>
+          </div>
+        </div>
+
+        <div class="dd-race">
+          <div class="dd-race-title">
+            <span><span lang="en">BLOCK FORWARDS / 81-FRAME CLIP</span><span lang="zh">81 帧累计块前向次数</span></span>
+            <span>NO CFG</span>
+          </div>
+          <div class="dd-race-row">
+            <div class="dd-race-lbl"><span>RoboForcing (4-step)</span><span class="rf-hi" id="dd-rf-txt">31 / 101</span></div>
+            <div class="dd-race-track"><div class="dd-race-bar rf" id="dd-rf-bar"></div></div>
+          </div>
+          <div class="dd-race-row">
+            <div class="dd-race-lbl"><span>Causal-TF (40-step, CFG=3)</span><span class="tf-lo" id="dd-tf-txt">487 / 1,621</span></div>
+            <div class="dd-race-track"><div class="dd-race-bar tf" id="dd-tf-bar"></div></div>
+          </div>
+          <div class="dd-race-foot" id="dd-race-foot"></div>
+        </div>
+      </div>
+
+      <div class="dd-arcs-wrap">
+        <div class="dd-arcs-bar">
+          <span id="dd-arc-readout"></span>
+          <span class="hint"><span lang="en">1 prefill + 20 × (4 denoise + 1 KV commit) = 101</span><span lang="zh">1 次预填充 + 20 × (4 去噪 + 1 写入) = 101</span></span>
+        </div>
+        <svg id="dd-arcs" class="rf-svg" viewBox="0 0 1080 132"></svg>
       </div>
     </div>
   </div>
 </section>
 
-<section id="streaming">
+<section class="chap" id="teleop">
   <div class="wrap">
-    <h2 class="reveal">
-      <span class="k"><span lang="en">LIVE TELEOPERATION STREAMING</span><span lang="zh">实时遥操流式生成</span></span>
-      <span lang="en">Synchronized action commands &amp; 3-view rollouts</span>
-      <span lang="zh">实时动作指令同步与三视角流式推演</span>
-    </h2>
+    <div class="chap-head reveal">
+      <span class="chap-num">03 // TELEOPERATION STREAM</span>
+      <h2>
+        <span lang="en">Interactive streaming console with live 3D kinematics</span>
+        <span lang="zh">实时遥操控制台与三维运动学联动</span>
+      </h2>
+    </div>
 
-    <div class="dp reveal" id="dp">
-      <div class="dp-tophead">
+    <div class="console reveal" id="console">
+      <div class="console-head">
         <div>
-          <h3><span lang="en">Interactive streaming command timeline</span><span lang="zh">交互式流式指令时间轴</span></h3>
-          <div class="figcap">
-            <span lang="en">A 90-chunk (15 s, 24 fps) continuous streaming session driven by sequential 3D end-effector commands and interactive flange-keypoint dragging. Click any segment on the timeline to jump.</span>
-            <span lang="zh">连续 90 块（15 秒，24 fps）实时流式推演，按序响应 3D 末端位移、夹爪开合与法兰关键点拖拽指令。点击时间条或指令列表即可跳转。</span>
-          </div>
+          <h3><span lang="en">90-Chunk Real-Time Action Execution (15 s · 24 fps)</span><span lang="zh">90 块连续流式指令执行（15 秒 · 24 fps）</span></h3>
+          <p>
+            <span lang="en">Synced English-HUD 3-view stream paired with a live end-effector X-Y/Z trajectory radar and mechanical jaw openness indicator. Click any maneuver key to seek.</span>
+            <span lang="zh">三视角流式输出与实时末端轨迹雷达、机械夹爪开合动画逐帧同步。点击下方任意指令键可立即跳转对应动作段。</span>
+          </p>
         </div>
+        <div class="console-tabs">
+          <button type="button" class="on" data-stream="g1"><span lang="en">AgiBot G1 · Real</span><span lang="zh">AgiBot G1 · 真机</span></button>
+          <button type="button" data-stream="a2"><span lang="en">AgiBot A2 · Sim</span><span lang="zh">AgiBot A2 · 仿真</span></button>
+        </div>
+      </div>
+
+      <div class="console-body">
+        <div class="console-vid-wrap">
+          <video id="con-vid" muted loop playsinline controls preload="metadata"></video>
+          <div class="console-scrubber" id="con-scrub"></div>
+        </div>
+
+        <div class="console-deck">
+          <div class="console-cmdbar">
+            <div>
+              <div class="console-cmd-label"><span lang="en">Active Teleop Command</span><span lang="zh">当前遥操指令</span></div>
+              <div class="console-cmd-name" id="con-cmd"></div>
+            </div>
+            <div class="console-cmd-meta" id="con-meta"></div>
+          </div>
+
+          <div class="console-gauges">
+            <div class="gauge-card">
+              <div class="gauge-hdr">
+                <span><span lang="en">EEF TRAJECTORY</span><span lang="zh">末端轨迹雷达</span></span>
+                <b id="con-eef-val"></b>
+              </div>
+              <svg id="con-radar" class="rf-svg" viewBox="0 0 264 148"></svg>
+            </div>
+            <div class="gauge-card">
+              <div class="gauge-hdr">
+                <span><span lang="en">GRIPPER JAWS</span><span lang="zh">机械夹爪</span></span>
+                <b id="con-grip-val"></b>
+              </div>
+              <svg id="con-gripper" class="rf-svg" viewBox="0 0 164 148"></svg>
+            </div>
+          </div>
+
+          <ul class="console-cmds" id="con-cmds"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="chap" id="rollouts">
+  <div class="wrap">
+    <div class="chap-head reveal">
+      <span class="chap-num">04 // CROSS-EMBODIMENT ROLLOUTS</span>
+      <h2>
+        <span lang="en">Frame-locked comparison: RoboForcing vs. Ground Truth</span>
+        <span lang="zh">跨具身同帧对比：4 步生成 vs. 真实视频</span>
+      </h2>
+    </div>
+
+    <div class="cmp-deck reveal">
+      <div class="toolbar">
         <div class="tabs">
-          <button type="button" class="on" data-stream="g1"><span lang="en">AgiBot G1 (Real Robot)</span><span lang="zh">AgiBot G1（真机）</span></button>
-          <button type="button" data-stream="a2"><span lang="en">AgiBot A2 (Simulation)</span><span lang="zh">AgiBot A2（仿真）</span></button>
+          <button type="button" class="on" data-cmp-mode="grid"><span lang="en">2×2 Overview Grid</span><span lang="zh">四宫格总览</span></button>
+          <button type="button" data-cmp-mode="spotlight"><span lang="en">Large Spotlight View</span><span lang="zh">大图聚焦模式</span></button>
         </div>
+        <span class="hint"><span lang="en">drag cobalt handle · zero frame drift</span><span lang="zh">拖动蓝色滑柄 · 同帧画布零漂移</span></span>
       </div>
-
-      <div class="bar">
-        <div class="segno"><span lang="en">Command</span><span lang="zh">当前指令段</span><b id="dpno">1 / 9</b><span id="dpfr"></span></div>
-        <span class="chip" id="dpchip"></span>
-        <span class="lat-chip" id="dplat"></span>
-      </div>
-
-      <div class="grid">
-        <div>
-          <video id="dpv" muted loop playsinline controls preload="metadata"></video>
-          <div class="segs" id="dpsegs"></div>
-        </div>
-        <div class="col" id="dpcol">
-          <h4><span lang="en">LIVE ACTION TELEMETRY · SYNCED TO PLAYBACK</span><span lang="zh">实时动作遥测 · 逐帧同步</span></h4>
-          <div class="dp-cmd-big" id="dpcmd"></div>
-          <div class="dp-metrics">
-            <div class="dp-mcard">
-              <div class="dp-mlbl"><span lang="en">EEF Delta (x, y, z)</span><span lang="zh">末端相对位移</span></div>
-              <div class="dp-mval" id="dpeef"></div>
-            </div>
-            <div class="dp-mcard">
-              <div class="dp-mlbl"><span lang="en">Gripper Open</span><span lang="zh">夹爪开合度</span></div>
-              <div class="dp-mval" id="dpgriptxt"></div>
-              <div class="dp-grip-track"><div class="dp-grip-fill" id="dpgripbar"></div></div>
-            </div>
-            <div class="dp-mcard">
-              <div class="dp-mlbl"><span lang="en">Streaming Chunks</span><span lang="zh">流式块编号</span></div>
-              <div class="dp-mval" id="dpchunk"></div>
-            </div>
-          </div>
-          <ul class="dp-list" id="dplist"></ul>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="results">
-  <div class="wrap">
-    <h2 class="reveal">
-      <span class="k"><span lang="en">CROSS-EMBODIMENT COMPARISONS</span><span lang="zh">跨具身实时对比</span></span>
-      <span lang="en">Drag to compare 4-step RoboForcing vs. Ground Truth</span>
-      <span lang="zh">拖动分割线，逐帧对比 4 步生成与真实视频</span>
-    </h2>
-
-    <div class="gbox reveal">
-      <h3><span lang="en">Four embodiments, live frame-locked comparison</span><span lang="zh">四类具身，实时逐帧同步对比</span></h3>
-      <div class="figcap">
-        <span lang="en">Each tile plays 6 held-out rollouts in a continuous loop. Left of the divider is 4-step RoboForcing; right is ground truth. Both halves are cut from the exact same video frame via canvas, so they never drift apart.</span>
-        <span lang="zh">每格循环播放 6 段留出评测轨迹。分割线左侧为 4 步 RoboForcing 生成画面，右侧为真实视频。两半由同一帧画布实时裁切，始终严格逐帧同步。</span>
-      </div>
-      <div class="gal" id="gal"></div>
+      <div class="cmp-grid" id="cmp-grid"></div>
+      <div class="spot-strip" id="spot-strip"></div>
     </div>
 
     <div class="theater reveal">
       <div class="theater-head">
         <h3><span lang="en">Egocentric Human Manipulation vs. Cosmos3 (30 Held-Out Cases)</span><span lang="zh">第一视角人手操作对比 Cosmos3（30 条留出样本）</span></h3>
         <div class="speed-ctrl">
-          <span><span lang="en">Speed:</span><span lang="zh">倍速：</span></span>
+          <span><span lang="en">SPEED:</span><span lang="zh">倍速：</span></span>
           <button type="button" data-speed="0.5">0.5×</button>
           <button type="button" class="on" data-speed="1">1×</button>
           <button type="button" data-speed="1.5">1.5×</button>
         </div>
       </div>
       <video id="human-video" src="assets/videos/human.mp4" poster="assets/videos/human_poster.webp" controls muted loop playsinline preload="metadata"></video>
-      <div class="figcap">
-        <span lang="en">4-way video reel comparing Ground Truth (top-left), RoboForcing 4-step (top-right), Cosmos3 Nano (bottom-left), and Cosmos3 Super (bottom-right) with overlaid WiLoR hand skeletons and per-case keypoint errors.</span>
-        <span lang="zh">四分屏逐例对比：左上为真实视频，右上为 4 步 RoboForcing，左下为 Cosmos3 Nano，右下为 Cosmos3 Super，叠加 WiLoR 手部骨架与单样本关键点误差。</span>
-      </div>
+      <p class="figcap">
+        <span lang="en">Four-quadrant comparison across 30 held-out clips: Ground Truth (top-left), RoboForcing 4-step (top-right), Cosmos3 Nano (bottom-left), and Cosmos3 Super (bottom-right) with WiLoR hand skeletons.</span>
+        <span lang="zh">30 条留出样本四分屏对比：左上真实视频，右上 4 步 RoboForcing，左下 Cosmos3 Nano，右下 Cosmos3 Super，实时叠加 WiLoR 手部骨架与单样本误差。</span>
+      </p>
     </div>
   </div>
 </section>
 
-<section id="benchmarks">
+<section class="chap" id="benchmarks">
   <div class="wrap">
-    <h2 class="reveal">
-      <span class="k"><span lang="en">QUANTITATIVE &amp; QUALITATIVE EVALUATION</span><span lang="zh">定量指标与定性对比</span></span>
-      <span lang="en">99 held-out cases across human and robot embodiments</span>
-      <span lang="zh">覆盖 99 个留出样本的全维度评测</span>
-    </h2>
-    <p class="body reveal">
-      <span lang="en">Evaluated on 30 egocentric human clips, 30 3-view robot benchmark clips, 33 further robot source clips, and 6 humanoid clips under identical conditioning inputs and random seeds.</span>
-      <span lang="zh">在相同条件输入与随机种子下，统一评测 30 段第一视角人手、30 段三视角机器人基准、33 段扩展机器人来源及 6 段人形视频。</span>
-    </p>
+    <div class="chap-head reveal">
+      <span class="chap-num">05 // BENCHMARKS &amp; ABLATIONS</span>
+      <h2>
+        <span lang="en">99 held-out cases &amp; Cosmos3 controllability evaluation</span>
+        <span lang="zh">99 样本定量评测与 Cosmos3 可控性对比</span>
+      </h2>
+    </div>
 
     <div class="toolbar reveal">
       <div class="tabs">
-        <button type="button" class="on" data-res-tab="main"><span lang="en">Main Benchmark &amp; Paired Gains</span><span lang="zh">主评测表与成对增益</span></button>
-        <button type="button" data-res-tab="groups"><span lang="en">Breakdown by Group</span><span lang="zh">分组明细</span></button>
-        <button type="button" data-res-tab="dynamics"><span lang="en">Distillation Dynamics</span><span lang="zh">蒸馏训练曲线</span></button>
+        <button type="button" class="on" data-res-tab="main"><span lang="en">Main Benchmark &amp; Paired Gains</span><span lang="zh">主评测与成对增益</span></button>
+        <button type="button" data-res-tab="groups"><span lang="en">Per-Group Breakdown</span><span lang="zh">分组明细</span></button>
+        <button type="button" data-res-tab="dynamics"><span lang="en">Distillation Curves</span><span lang="zh">蒸馏收敛曲线</span></button>
       </div>
     </div>
 
@@ -302,8 +390,8 @@
             <thead>
               <tr>
                 <th><span lang="en">Model</span><span lang="zh">模型</span></th>
-                <th><span lang="en">Forwards / chunk</span><span lang="zh">每块前向</span></th>
-                <th><span lang="en">Forwards / clip</span><span lang="zh">每段前向</span></th>
+                <th><span lang="en">Forwards / Chunk</span><span lang="zh">每块前向</span></th>
+                <th><span lang="en">Forwards / Clip</span><span lang="zh">每段前向</span></th>
                 <th><span lang="en">Full PSNR (99) ↑</span><span lang="zh">全帧 PSNR (99) ↑</span></th>
                 <th><span lang="en">Dynamic PSNR (69) ↑</span><span lang="zh">动态 PSNR (69) ↑</span></th>
                 <th><span lang="en">Hand PSNR (30) ↑</span><span lang="zh">手部 PSNR (30) ↑</span></th>
@@ -311,42 +399,10 @@
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>Bi-SFT (bidirectional)</td>
-                <td>whole clip</td>
-                <td>80 (full)</td>
-                <td><span class="best">20.89</span></td>
-                <td><span class="best">17.34</span></td>
-                <td>15.37</td>
-                <td>0.077</td>
-              </tr>
-              <tr>
-                <td>Causal-TF (40-step teacher)</td>
-                <td>80 (CFG=3)</td>
-                <td>1,621</td>
-                <td>19.56</td>
-                <td>15.36</td>
-                <td>14.93</td>
-                <td>0.086</td>
-              </tr>
-              <tr>
-                <td>Causal-CD (4-step consistency)</td>
-                <td>4 (no CFG)</td>
-                <td>101</td>
-                <td>20.28</td>
-                <td>15.74</td>
-                <td><span class="best">16.38</span></td>
-                <td>0.087</td>
-              </tr>
-              <tr class="ours">
-                <td>RoboForcing (Causal-DMD, 4-step)</td>
-                <td>4 (no CFG)</td>
-                <td>101</td>
-                <td>20.01</td>
-                <td>16.06</td>
-                <td>15.02</td>
-                <td><span class="best">0.075</span></td>
-              </tr>
+              <tr><td>Bi-SFT (bidirectional)</td><td>whole clip</td><td>80 (full)</td><td><span class="best">20.89</span></td><td><span class="best">17.34</span></td><td>15.37</td><td>0.077</td></tr>
+              <tr><td>Causal-TF (40-step teacher)</td><td>80 (CFG=3)</td><td>1,621</td><td>19.56</td><td>15.36</td><td>14.93</td><td>0.086</td></tr>
+              <tr><td>Causal-CD (4-step consistency)</td><td>4 (no CFG)</td><td>101</td><td>20.28</td><td>15.74</td><td><span class="best">16.38</span></td><td>0.087</td></tr>
+              <tr class="ours"><td>RoboForcing (Causal-DMD, 4-step)</td><td>4 (no CFG)</td><td>101</td><td>20.01</td><td>16.06</td><td>15.02</td><td><span class="best">0.075</span></td></tr>
             </tbody>
           </table>
         </div>
@@ -355,7 +411,7 @@
           <table class="data">
             <thead>
               <tr>
-                <th><span lang="en">Paired Comparison (median Δ, wins)</span><span lang="zh">成对比较（单样本中位 Δ，胜率）</span></th>
+                <th><span lang="en">Paired Comparison (median Δ, wins)</span><span lang="zh">成对增益（中位 Δ，胜率）</span></th>
                 <th><span lang="en">Full PSNR ↑</span><span lang="zh">全帧 PSNR ↑</span></th>
                 <th><span lang="en">Dynamic PSNR ↑</span><span lang="zh">动态 PSNR ↑</span></th>
                 <th><span lang="en">Hand PSNR ↑</span><span lang="zh">手部 PSNR ↑</span></th>
@@ -363,34 +419,10 @@
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>Bi-SFT vs. Causal-TF</td>
-                <td class="delta-pos">+1.24 (86/99)</td>
-                <td class="delta-pos">+1.13 (59/69)</td>
-                <td class="delta-pos">+0.73 (25/30)</td>
-                <td class="delta-pos">-0.008 (26/30)</td>
-              </tr>
-              <tr>
-                <td>Causal-CD vs. Causal-TF</td>
-                <td class="delta-pos">+0.54 (69/99)</td>
-                <td class="delta-pos">+0.40 (47/69)</td>
-                <td class="delta-pos">+1.23 (27/30)</td>
-                <td class="delta-neg">+0.001 (13/30)</td>
-              </tr>
-              <tr class="ours">
-                <td>RoboForcing vs. Causal-TF</td>
-                <td class="delta-pos">+0.45 (63/99)</td>
-                <td class="delta-pos">+0.36 (46/69)</td>
-                <td class="delta-pos">+0.75 (22/30)</td>
-                <td class="delta-pos">-0.011 (23/30)</td>
-              </tr>
-              <tr>
-                <td>RoboForcing vs. Causal-CD</td>
-                <td class="delta-neg">-0.28 (42/99)</td>
-                <td class="delta-pos">+0.18 (40/69)</td>
-                <td class="delta-neg">-0.68 (6/30)</td>
-                <td class="delta-pos">-0.006 (23/30)</td>
-              </tr>
+              <tr><td>Bi-SFT vs. Causal-TF</td><td class="delta-pos">+1.24 (86/99)</td><td class="delta-pos">+1.13 (59/69)</td><td class="delta-pos">+0.73 (25/30)</td><td class="delta-pos">-0.008 (26/30)</td></tr>
+              <tr><td>Causal-CD vs. Causal-TF</td><td class="delta-pos">+0.54 (69/99)</td><td class="delta-pos">+0.40 (47/69)</td><td class="delta-pos">+1.23 (27/30)</td><td class="delta-neg">+0.001 (13/30)</td></tr>
+              <tr class="ours"><td>RoboForcing vs. Causal-TF</td><td class="delta-pos">+0.45 (63/99)</td><td class="delta-pos">+0.36 (46/69)</td><td class="delta-pos">+0.75 (22/30)</td><td class="delta-pos">-0.011 (23/30)</td></tr>
+              <tr><td>RoboForcing vs. Causal-CD</td><td class="delta-neg">-0.28 (42/99)</td><td class="delta-pos">+0.18 (40/69)</td><td class="delta-neg">-0.68 (6/30)</td><td class="delta-pos">-0.006 (23/30)</td></tr>
             </tbody>
           </table>
         </div>
@@ -402,35 +434,16 @@
         <table class="data">
           <thead>
             <tr>
-              <th><span lang="en">Held-Out Case Group</span><span lang="zh">留出评测分组</span></th>
-              <th>Bi-SFT</th>
-              <th>Causal-TF</th>
-              <th>Causal-CD</th>
-              <th>RoboForcing</th>
+              <th><span lang="en">Evaluation Group</span><span lang="zh">评测分组</span></th>
+              <th>Bi-SFT</th><th>Causal-TF</th><th>Causal-CD</th><th>RoboForcing</th>
               <th><span lang="en">Gain vs. Causal-TF</span><span lang="zh">相对 Causal-TF 增益</span></th>
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td><span lang="en">Egocentric Human (30)</span><span lang="zh">第一视角人手 (30)</span></td>
-              <td>17.49</td><td>16.69</td><td>17.72</td><td>17.22</td>
-              <td class="delta-pos">+0.32 dB (18/30)</td>
-            </tr>
-            <tr class="ours">
-              <td><span lang="en">Robot Benchmarks, 3-view (30)</span><span lang="zh">三视角机器人基准 (30)</span></td>
-              <td>24.49</td><td>22.15</td><td>22.36</td><td>24.03</td>
-              <td class="delta-pos">+1.03 dB (22/30)</td>
-            </tr>
-            <tr>
-              <td><span lang="en">Further Robot Sources (33)</span><span lang="zh">扩展机器人来源 (33)</span></td>
-              <td>20.18</td><td>18.53</td><td>19.21</td><td>18.86</td>
-              <td class="delta-pos">+0.11 dB (18/33)</td>
-            </tr>
-            <tr>
-              <td><span lang="en">Humanoid Sources (6)</span><span lang="zh">人形机器人来源 (6)</span></td>
-              <td>21.51</td><td>20.06</td><td>21.67</td><td>21.20</td>
-              <td class="delta-pos">+0.88 dB (5/6)</td>
-            </tr>
+            <tr><td><span lang="en">Egocentric Human (30)</span><span lang="zh">第一视角人手 (30)</span></td><td>17.49</td><td>16.69</td><td>17.72</td><td>17.22</td><td class="delta-pos">+0.32 dB (18/30)</td></tr>
+            <tr class="ours"><td><span lang="en">Robot Benchmarks, 3-view (30)</span><span lang="zh">三视角机器人基准 (30)</span></td><td>24.49</td><td>22.15</td><td>22.36</td><td>24.03</td><td class="delta-pos">+1.03 dB (22/30)</td></tr>
+            <tr><td><span lang="en">Further Robot Sources (33)</span><span lang="zh">扩展机器人来源 (33)</span></td><td>20.18</td><td>18.53</td><td>19.21</td><td>18.86</td><td class="delta-pos">+0.11 dB (18/33)</td></tr>
+            <tr><td><span lang="en">Humanoid Sources (6)</span><span lang="zh">人形机器人来源 (6)</span></td><td>21.51</td><td>20.06</td><td>21.67</td><td>21.20</td><td class="delta-pos">+0.88 dB (5/6)</td></tr>
           </tbody>
         </table>
       </div>
@@ -440,19 +453,18 @@
       <div class="chart-card">
         <div id="chart-progress"></div>
         <p class="figcap">
-          <span lang="en">Hover any checkpoint marker to inspect exact median PSNR gain over Causal-TF (left) and hand keypoint error on 30 human cases (right). Hand error drops from 0.0845 at DMD-20 to 0.0750 at DMD-900, surpassing both Causal-TF and Bi-SFT.</span>
-          <span lang="zh">悬停任意存盘点查看精确数值：左侧为相对 Causal-TF 的 PSNR 增益，右侧为 30 例人手关键点误差。DMD 迭代从第 20 步的 0.0845 持续降至第 900 步的 0.0750，超越双向 Bi-SFT。</span>
+          <span lang="en">Hover checkpoint markers for exact values. Hand keypoint error drops from 0.0845 at DMD-20 down to 0.0750 at DMD-900, outperforming both Causal-TF and Bi-SFT.</span>
+          <span lang="zh">悬停任意存盘点查看精确指标。手部关键点误差从 DMD-20 的 0.0845 持续下降至 DMD-900 的 0.0750，超越 Causal-TF 与双向 Bi-SFT。</span>
         </p>
       </div>
     </div>
 
-    <!-- Interactive Cosmos3 Comparison Scatter + Table -->
     <div class="cosmos-split reveal">
       <div class="chart-card">
         <div id="chart-cosmos"></div>
         <p class="figcap">
-          <span lang="en">Interactive scatter plot across all 30 held-out human videos sorted by RoboForcing error. Click legend pills to toggle models or hover any case.</span>
-          <span lang="zh">30 条留出人手视频的交互式误差散点图（按 RoboForcing 升序排列）。点击图例可开关对应模型，悬停任意样本查看精确误差。</span>
+          <span lang="en">Interactive scatter across all 30 held-out human videos sorted by RoboForcing error. Click legend badges to toggle models or hover any case.</span>
+          <span lang="zh">30 条留出人手视频的交互式误差散点图。点击图例切换模型显示，悬停任意样本查看单条误差。</span>
         </p>
       </div>
       <div class="table-wrap">
@@ -461,7 +473,7 @@
             <tr>
               <th><span lang="en">Model</span><span lang="zh">模型</span></th>
               <th><span lang="en">Keypoint Error ↓</span><span lang="zh">关键点误差 ↓</span></th>
-              <th><span lang="en">RoboForcing Wins</span><span lang="zh">RoboForcing 胜率</span></th>
+              <th><span lang="en">RoboForcing Wins</span><span lang="zh">胜率</span></th>
             </tr>
           </thead>
           <tbody>
@@ -476,7 +488,6 @@
       </div>
     </div>
 
-    <!-- Cosmos3 Visual Case-by-Case Strip -->
     <div class="toolbar reveal">
       <div class="tabs">
         <button type="button" class="on" data-cos-case="case-1"><span lang="en">Human Case 1</span><span lang="zh">人手案例 1</span></button>
@@ -486,28 +497,26 @@
       <span class="hint"><span lang="en">hand keypoint following vs. Cosmos3 · click tile to zoom</span><span lang="zh">手部关键点跟随对比 Cosmos3 · 点击放大</span></span>
     </div>
     <div class="qual-grid-4 reveal">
-      <div class="qtile"><div class="qtile-head"><span lang="en">Ground Truth</span><span lang="zh">真实视频</span></div><img id="c-gt" src="assets/cosmos/case-1-gt.webp" alt="Ground truth hand tracking" data-zoom></div>
-      <div class="qtile"><div class="qtile-head">Cosmos3 Nano</div><img id="c-nano" src="assets/cosmos/case-1-nano.webp" alt="Cosmos3 Nano hand tracking" data-zoom></div>
-      <div class="qtile"><div class="qtile-head">Cosmos3 Super</div><img id="c-super" src="assets/cosmos/case-1-super.webp" alt="Cosmos3 Super hand tracking" data-zoom></div>
-      <div class="qtile ours"><div class="qtile-head"><span lang="en">RoboForcing (4-step)</span><span lang="zh">RoboForcing (4步)</span></div><img id="c-dmd" src="assets/cosmos/case-1-dmd.webp" alt="RoboForcing hand tracking" data-zoom></div>
+      <div class="qtile"><div class="qtile-head"><span lang="en">Ground Truth</span><span lang="zh">真实视频</span></div><img id="c-gt" src="assets/cosmos/case-1-gt.webp" alt="Ground truth" data-zoom></div>
+      <div class="qtile"><div class="qtile-head">Cosmos3 Nano</div><img id="c-nano" src="assets/cosmos/case-1-nano.webp" alt="Cosmos3 Nano" data-zoom></div>
+      <div class="qtile"><div class="qtile-head">Cosmos3 Super</div><img id="c-super" src="assets/cosmos/case-1-super.webp" alt="Cosmos3 Super" data-zoom></div>
+      <div class="qtile ours"><div class="qtile-head"><span lang="en">RoboForcing (4-step)</span><span lang="zh">RoboForcing (4步)</span></div><img id="c-dmd" src="assets/cosmos/case-1-dmd.webp" alt="RoboForcing" data-zoom></div>
     </div>
 
-    <!-- Terminal Frame-80 Five-Stage Qualitative Strip + Swipe -->
     <div class="toolbar reveal">
       <div class="tabs">
         <button type="button" class="on" data-qual-group="human"><span lang="en">Egocentric Human</span><span lang="zh">第一视角人手</span></button>
         <button type="button" data-qual-group="robot"><span lang="en">Robot Benchmark</span><span lang="zh">机器人基准</span></button>
         <button type="button" data-qual-group="further"><span lang="en">Further Robot Sources</span><span lang="zh">扩展机器人来源</span></button>
       </div>
-      <span class="hint"><span lang="en">terminal frame 80 (3.3 s) · click tile to zoom</span><span lang="zh">第 80 帧（3.3 秒末帧）· 点击放大</span></span>
+      <span class="hint"><span lang="en">terminal frame 80 (3.3 s) · click tile to zoom</span><span lang="zh">第 80 帧末帧 · 点击放大</span></span>
     </div>
-
     <div class="qual-grid-5 reveal">
-      <div class="qtile"><div class="qtile-head"><span lang="en">Ground Truth</span><span lang="zh">真实视频</span></div><img id="q-gt" src="assets/qual/human-gt.webp" alt="Ground Truth frame 80" data-zoom></div>
+      <div class="qtile"><div class="qtile-head"><span lang="en">Ground Truth</span><span lang="zh">真实视频</span></div><img id="q-gt" src="assets/qual/human-gt.webp" alt="GT frame 80" data-zoom></div>
       <div class="qtile"><div class="qtile-head">Bi-SFT</div><img id="q-bi" src="assets/qual/human-bi.webp" alt="Bi-SFT frame 80" data-zoom></div>
-      <div class="qtile"><div class="qtile-head"><span lang="en">Causal-TF (40-step)</span><span lang="zh">Causal-TF (40步)</span></div><img id="q-tf" src="assets/qual/human-tf.webp" alt="Causal-TF frame 80" data-zoom></div>
-      <div class="qtile"><div class="qtile-head"><span lang="en">Causal-CD (4-step)</span><span lang="zh">Causal-CD (4步)</span></div><img id="q-cd" src="assets/qual/human-cd.webp" alt="Causal-CD frame 80" data-zoom></div>
-      <div class="qtile ours"><div class="qtile-head"><span lang="en">RoboForcing (4-step)</span><span lang="zh">RoboForcing (4步)</span></div><img id="q-dmd" src="assets/qual/human-dmd.webp" alt="RoboForcing frame 80" data-zoom></div>
+      <div class="qtile"><div class="qtile-head">Causal-TF (40-step)</div><img id="q-tf" src="assets/qual/human-tf.webp" alt="Causal-TF frame 80" data-zoom></div>
+      <div class="qtile"><div class="qtile-head">Causal-CD (4-step)</div><img id="q-cd" src="assets/qual/human-cd.webp" alt="Causal-CD frame 80" data-zoom></div>
+      <div class="qtile ours"><div class="qtile-head">RoboForcing (4-step)</div><img id="q-dmd" src="assets/qual/human-dmd.webp" alt="RoboForcing frame 80" data-zoom></div>
     </div>
 
     <div class="swipe-box reveal">
@@ -523,7 +532,7 @@
         <img id="swipe-right-img" src="assets/qual/human-dmd.webp" alt="RoboForcing frame 80">
         <img class="top" id="swipe-left-img" src="assets/qual/human-gt.webp" alt="Baseline frame 80">
         <div class="swipe-line" id="swipe-line"></div>
-        <div class="swipe-knob" id="swipe-knob">⇆</div>
+        <div class="swipe-knob" id="swipe-knob">||</div>
         <span class="swipe-tag l" id="swipe-left-tag"></span>
         <span class="swipe-tag r"><span lang="en">RoboForcing (4-step)</span><span lang="zh">RoboForcing（4 步）</span></span>
       </div>
@@ -531,11 +540,14 @@
   </div>
 </section>
 
-<section id="bibtex">
+<section class="chap" id="bibtex">
   <div class="wrap reveal">
-    <h2><span class="k"><span lang="en">CITE</span><span lang="zh">引用</span></span>BibTeX</h2>
+    <div class="chap-head">
+      <span class="chap-num">06 // CITATION</span>
+      <h2>BibTeX</h2>
+    </div>
     <pre class="bib" id="bib"><button type="button" class="copy" id="copy"><span lang="en">Copy</span><span lang="zh">复制</span></button>@misc{roboforcing2026,
-      title={RoboForcing: Streaming Action-Conditioned Video World Model},
+      title={RoboForcing: Real-Time Action-Conditioned Video World Model for Manipulation},
       author={RoboForcing Team},
       year={2026},
       howpublished={\url{https://unia0735.github.io/roboforcing/}}
@@ -544,8 +556,10 @@
 </section>
 
 <footer>
-  <span lang="en">RoboForcing · Streaming Action-Conditioned Video World Model · Project Page</span>
-  <span lang="zh">RoboForcing · 跨具身实时动作条件视频世界模型 · 项目主页</span>
+  <div class="wrap">
+    <span lang="en">RoboForcing · 30B-A3B Real-Time Robotic World Model</span>
+    <span lang="zh">RoboForcing · 30B-A3B 实时动作条件机器人世界模型</span>
+  </div>
 </footer>
 
 <div class="lightbox" id="lb"><img id="lbimg" alt=""></div>

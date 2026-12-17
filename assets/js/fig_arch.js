@@ -1,18 +1,18 @@
 /* RoboForcing Interactive System & 30B-A3B MoE Architecture SVG Component.
-   Pure vector, bilingual (EN/ZH via CSS data-lang), Morandi palette matching Matrix-Game 4.0.
+   Pure vector, bilingual (EN/ZH via CSS data-lang), Cobalt/Teal/Amber blueprint palette.
    Interactive embodiment selector switches the canonical 42D keypoint mask & heatmap live. */
 (function () {
   'use strict';
   var T = 10;
   var seq = 0;
 
-  var INK = '#33383D', SUB = '#7D848A', LINE = '#8F969C', HAIR = '#E3E6E9';
-  var SAGE = { fill: '#E8ECE3', stroke: '#97A38D', accent: '#69785F' };
-  var MAUVE = { fill: '#EEE9F1', stroke: '#A398AE', accent: '#75688B' };
-  var SAND = { fill: '#F2ECE3', stroke: '#BCAA8E', accent: '#967F5C' };
-  var ROSE = { fill: '#F3E8E5', stroke: '#C2A19A', accent: '#9D7269' };
-  var SLATE = { fill: '#3E4750', stroke: '#3E4750', accent: '#D8C7AA' };
-  var NEUT = { fill: '#FFFFFF', stroke: '#B0B6BC', accent: LINE };
+  var INK = '#11161C', SUB = '#525E6E', LINE = '#64748B', HAIR = '#E2E5EB';
+  var SAGE = { fill: '#F0FDFA', stroke: '#5EEAD4', accent: '#0D9488' };
+  var MAUVE = { fill: '#EFF6FF', stroke: '#93C5FD', accent: '#1D4ED8' };
+  var SAND = { fill: '#FFFBEB', stroke: '#FCD34D', accent: '#D97706' };
+  var ROSE = { fill: '#FFF1F2', stroke: '#FDA4AF', accent: '#E11D48' };
+  var SLATE = { fill: '#0F141A', stroke: '#1E293B', accent: '#38BDF8' };
+  var NEUT = { fill: '#FFFFFF', stroke: '#CBD5E1', accent: LINE };
 
   // Embodiment definitions: 14 visual slots represent the canonical 42D keypoint space (left 21 + right 21)
   var EMBODIMENTS = {
@@ -136,16 +136,18 @@
     function card(k, x, y, w, h, role, tz, te, sz, se, o) {
       o = o || {};
       var ts = o.ts || 26, dark = !!o.dark;
-      s += rect(x, y, w, h, role.fill, role.stroke, o.sw || (dark ? 2.4 : 1.8), 12) +
-        rect(x + 20, y + 18, 32, 5, role.accent, 0, 0, 2.5);
-      var ty = y + 24 + ts + 6, sy = ty + 24;
+      s += rect(x, y, w, h, role.fill, role.stroke, o.sw || (dark ? 2.2 : 1.5), 8) +
+        rect(x, y + 14, 4, h - 28, role.accent, 0, 0, 2);
+      var ty = y + 18 + ts, sy = ty + 24;
       s += text2(x + 20, ty, tz, te, ts, dark ? '#FFFFFF' : INK, 700, 'start', w - 40);
       if (sz || se) s += text2(x + 20, sy, sz, se, 18, dark ? '#C9D0D6' : SUB, 400, 'start', w - 40);
       if (o.win) ring('r-' + k, x, y, w, h, o.ring || role.accent, o.win);
       return sy;
     }
 
-    s += rect(0, 0, 1800, 920, '#FFFFFF');
+    s += rect(0, 0, 1800, 920, '#FAF9F6');
+    for (var bgx = 60; bgx < 1800; bgx += 60) s += line(bgx, 0, bgx, 920, '#ECEFF4', 0.8);
+    for (var bgy = 60; bgy < 920; bgy += 60) s += line(0, bgy, 1800, bgy, '#ECEFF4', 0.8);
 
     // Four column headers
     [[28, 415, '1 · 统 一 动 作 空 间', '1 · UNIFIED ACTION SPACE'],
@@ -156,7 +158,7 @@
     });
 
     // === COLUMN 1: UNIFIED ACTION SPACE ===
-    s += rect(28, 86, 387, 560, '#FAFBF9', SAGE.stroke, 2.2, 16, ' stroke-dasharray="8 5"');
+    s += rect(28, 86, 387, 560, '#FFFFFF', SAGE.stroke, 1.8, 10, ' stroke-dasharray="6 4"');
     var sy = card('act', 46, 108, 351, 376, SAGE, '统一 42 槽位关键点', 'Canonical 42D Space', '人手与夹爪共享同一 2D 热图网格', 'Shared 2D heatmap token grid', { win: [[0, 2.4]] });
 
     // Interactive Heatmap Preview box inside Card 1
@@ -194,7 +196,7 @@
     // Clean z0 + noisy z1..z4 tokens
     for (var vi = 0; vi < 6; vi++) {
       var vx = 474 + vi * 52;
-      var vcol = vi === 0 ? '#4A545E' : (vi < 3 ? '#B4C0CC' : '#D5DCE2');
+      var vcol = vi === 0 ? '#1D4ED8' : (vi < 3 ? '#B4C0CC' : '#D5DCE2');
       s += rect(vx, 224, 42, 44, vcol, SAND.stroke, 1.2, 6, ' data-k="vt' + vi + '"');
       s += text(vx + 21, 252, vi === 0 ? 'z₀' : 'z' + vi, 16, vi === 0 ? '#FFFFFF' : INK, 700, 'middle');
     }
@@ -202,14 +204,14 @@
 
     card('txt', 450, 344, 370, 148, MAUVE, '文本指令编码', 'Text Prompt Encoder', '描述场景与操作意图', 'Scene & manipulation caption', { ts: 23, win: [[2.4, 4.2]] });
     for (var ti = 0; ti < 10; ti++) {
-      s += rect(474 + ti * 31, 444, 24, 14, ti % 2 === 0 ? MAUVE.stroke : '#D8D1DE', 0, 0, 3, ' data-k="tt' + ti + '"');
+      s += rect(474 + ti * 31, 444, 24, 14, ti % 2 === 0 ? MAUVE.stroke : '#BFDBFE', 0, 0, 3, ' data-k="tt' + ti + '"');
     }
 
     card('prp', 450, 518, 370, 174, ROSE, 'PRoPE 投影旋转编码', 'PRoPE Geometry', '无参数相对位姿 Pᵢ Pⱼ⁻¹ 施加到 Q / K', 'Parameter-free PᵢPⱼ⁻¹ on Q & K', { ts: 23, win: [[2.8, 4.8]] });
     // Mini 4x4 matrix blocks inside PRoPE card
     for (var r = 0; r < 4; r++) {
       for (var c = 0; c < 4; c++) {
-        var fillC = r === c ? ROSE.accent : (r < 3 && c < 3 ? '#D6BCB6' : '#F3E8E5');
+        var fillC = r === c ? ROSE.accent : (r < 3 && c < 3 ? '#FECDD3' : '#FFF1F2');
         s += rect(476 + c * 18, 608 + r * 14, 14, 10, fillC, 0, 0, 2, ' data-k="pm' + (r * 4 + c) + '"');
       }
     }
@@ -230,45 +232,45 @@
     dot('d-prp', [[820, 604], [840, 604], [840, 470], [855, 470]], ROSE.accent, [3.8, 4.9]);
 
     // === COLUMN 3: 30B-A3B MoE VIDEO DiT (Centerpiece) ===
-    card('dit', 855, 108, 510, 636, SLATE, '30B-A3B 稀疏 MoE DiT', '30B-A3B Sparse MoE DiT', '48 层块因果 Transformer · 仅激活 2.91B / token', '48 block-causal layers · 2.91B active / token', { ts: 28, dark: true, win: [[4.3, 6.8]], ring: '#D8C7AA' });
+    card('dit', 855, 108, 510, 636, SLATE, '30B-A3B 稀疏 MoE DiT', '30B-A3B Sparse MoE DiT', '48 层块因果 Transformer · 仅激活 2.91B / token', '48 block-causal layers · 2.91B active / token', { ts: 28, dark: true, win: [[4.3, 6.8]], ring: '#38BDF8' });
 
     // Inside DiT: 3 stacked layer modules
     // Layer 1: Action Injection
-    s += rect(882, 224, 456, 78, '#4D5761', '#67737F', 1.4, 10) +
+    s += rect(882, 224, 456, 78, '#161D26', '#334155', 1.4, 10) +
       text2(902, 258, '1. 零初始化动作热图注入', '1. Action Heatmap Injection', 20, '#FFFFFF', 700, 'start') +
       text2(902, 284, '将 42D 空间热图叠加至视频 latent 特征', 'Adds 42D spatial heatmap onto video tokens', 15, '#C9D0D6', 400, 'start');
-    ring('r-l1', 882, 224, 456, 78, '#A9C2A1', [[4.3, 5.1]], 2.4, 10);
+    ring('r-l1', 882, 224, 456, 78, '#2DD4BF', [[4.3, 5.1]], 2.4, 10);
 
     // Layer 2: Block-Causal Attention + PRoPE
-    s += rect(882, 322, 456, 98, '#4D5761', '#67737F', 1.4, 10) +
+    s += rect(882, 322, 456, 98, '#161D26', '#334155', 1.4, 10) +
       text2(902, 356, '2. 块因果音视频 / 文本注意力 + PRoPE', '2. Block-Causal Attention + PRoPE', 20, '#FFFFFF', 700, 'start') +
       text2(902, 382, '仅看历史干净 KV 缓存与当前噪声块，施加相对相机几何', 'Attends to cached clean KV + own noisy chunk with PRoPE', 14.5, '#C9D0D6', 400, 'start') +
-      rect(902, 396, 130, 14, '#7F8C75', 0, 0, 3) + rect(1040, 396, 92, 14, '#A9827A', 0, 0, 3) + rect(1140, 396, 60, 14, '#85799A', 0, 0, 3);
-    ring('r-l2', 882, 322, 456, 98, '#D5B2A9', [[5.0, 5.9]], 2.4, 10);
+      rect(902, 396, 130, 14, '#0D9488', 0, 0, 3) + rect(1040, 396, 92, 14, '#E11D48', 0, 0, 3) + rect(1140, 396, 60, 14, '#2563EB', 0, 0, 3);
+    ring('r-l2', 882, 322, 456, 98, '#FB7185', [[5.0, 5.9]], 2.4, 10);
 
     // Layer 3: Live 128-Expert MoE FFN Router
-    s += rect(882, 440, 456, 276, '#323A42', '#67737F', 1.5, 10) +
+    s += rect(882, 440, 456, 276, '#0B1016', '#334155', 1.5, 10) +
       text2(902, 474, '3. 稀疏混合专家层（Top-8 / 128 + 1 共享专家）', '3. Sparse MoE FFN (Top-8 of 128 + 1 Shared)', 19, '#FFFFFF', 700, 'start', 420) +
       text2(902, 500, '每 token 动态路由 8 个专家，兼顾 30B 容量与 3B 延迟', 'Dynamic top-8 routing: 30B capacity at 2.9B compute', 14.5, '#B7C0C8', 400, 'start', 420);
-    ring('r-l3', 882, 440, 456, 276, '#D8C7AA', [[5.6, 6.8]], 2.6, 10);
+    ring('r-l3', 882, 440, 456, 276, '#38BDF8', [[5.6, 6.8]], 2.6, 10);
 
     // 16 x 8 = 128 routed experts grid
     var ex0 = 902, ey0 = 520;
     for (var er = 0; er < 8; er++) {
       for (var ec = 0; ec < 16; ec++) {
         var idx = er * 16 + ec;
-        s += rect(ex0 + ec * 20.5, ey0 + er * 18, 16, 13, '#4B555F', 0, 0, 2.5, ' data-k="exp' + idx + '"');
+        s += rect(ex0 + ec * 20.5, ey0 + er * 18, 16, 13, '#1E293B', 0, 0, 2.5, ' data-k="exp' + idx + '"');
       }
     }
     // 1 Shared expert pill on the right of the grid
-    s += rect(1242, ey0, 76, 140, '#6B7763', '#A9C2A1', 1.6, 8, ' data-k="exp-shared"') +
+    s += rect(1242, ey0, 76, 140, '#0F766E', '#2DD4BF', 1.6, 8, ' data-k="exp-shared"') +
       text2(1280, ey0 + 62, '共享', 'Shared', 15, '#FFFFFF', 700, 'middle') +
       text2(1280, ey0 + 84, '专家', 'Expert', 15, '#E8ECE3', 600, 'middle') +
-      text(1280, ey0 + 112, '100%', 14, '#D8C7AA', 700, 'middle');
-    s += text2(902, 694, '×48 层重复堆叠 · 实时激活比例 9.7%', '×48 Layers · 9.7% active parameters per forward', 15, '#D8C7AA', 700, 'start');
+      text(1280, ey0 + 112, '100%', 14, '#38BDF8', 700, 'middle');
+    s += text2(902, 694, '×48 层重复堆叠 · 实时激活比例 9.7%', '×48 Layers · 9.7% active parameters per forward', 15, '#38BDF8', 700, 'start');
 
     // === COLUMN 4: 4-STEP STREAMING OUTPUT & KV WRITE-BACK ===
-    card('out', 1400, 108, 372, 336, NEUT, '4 步无 CFG 去噪', '4-Step Rollout (No CFG)', 'σ = 1.0 → 0.90 → 0.75 → 0.50', 'σ = 1.0 → 0.90 → 0.75 → 0.50', { ts: 24, win: [[6.6, 8.6]], ring: '#4A545E' });
+    card('out', 1400, 108, 372, 336, NEUT, '4 步无 CFG 去噪', '4-Step Rollout (No CFG)', 'σ = 1.0 → 0.90 → 0.75 → 0.50', 'σ = 1.0 → 0.90 → 0.75 → 0.50', { ts: 24, win: [[6.6, 8.6]], ring: '#1D4ED8' });
     // 4 denoising step tiles
     var sigmas = ['1.00', '0.90', '0.75', '0.50'];
     for (var ds = 0; ds < 4; ds++) {
@@ -287,7 +289,7 @@
     card('kv', 1400, 486, 372, 258, SAND, '滚动 KV 缓存写回', 'Rolling KV Cache Write', '每块生成完立即以 σ=0 写入 KV', 'Clean σ=0 KV commit after each chunk', { ts: 23, win: [[7.8, 9.8]] });
     for (var ki = 0; ki < 10; ki++) {
       var kx = 1422 + ki * 33;
-      var kcol = ki === 0 ? '#4A545E' : (ki < 8 ? '#C2C9D0' : '#A8916F');
+      var kcol = ki === 0 ? '#1D4ED8' : (ki < 8 ? '#C2C9D0' : '#D97706');
       s += rect(kx, 610, 27, 46, kcol, 0, 0, 4, ' data-k="kvsq' + ki + '"');
       if (ki === 0) s += text(kx + 13.5, 639, 'z₀', 13, '#FFFFFF', 700, 'middle');
     }
@@ -310,8 +312,8 @@
     // Bottom Legend
     s += line(28, 888, 74, 888, LINE, 2.6) + text2(86, 894, '前向数据流', 'Forward flow', 16, SUB, 500, 'start') +
       line(240, 888, 286, 888, SAND.accent, 2.6, '10 6') + text2(298, 894, '自回归 KV 闭环', 'Autoregressive KV loop', 16, SUB, 500, 'start') +
-      circle(540, 888, 7, '#58B6CC') + text2(556, 894, '左手 / 左夹爪关键点', 'Left hand / gripper', 16, SUB, 500, 'start') +
-      circle(770, 888, 7, '#D47B93') + text2(786, 894, '右手 / 右夹爪关键点', 'Right hand / gripper', 16, SUB, 500, 'start');
+      circle(540, 888, 7, '#06B6D4') + text2(556, 894, '左手 / 左夹爪关键点', 'Left hand / gripper', 16, SUB, 500, 'start') +
+      circle(770, 888, 7, '#F43F5E') + text2(786, 894, '右手 / 右夹爪关键点', 'Right hand / gripper', 16, SUB, 500, 'start');
 
     // Build wrapper with interactive embodiment switcher bar
     host.innerHTML =
@@ -345,7 +347,7 @@
       // Update slot LEDs
       for (var i = 0; i < 14; i++) {
         var on = E.mask[i] === 1;
-        css('slot' + i, 'fill', on ? (i < 7 ? '#58B6CC' : '#D47B93') : '#E5E8EC');
+        css('slot' + i, 'fill', on ? (i < 7 ? '#06B6D4' : '#F43F5E') : '#E5E8EC');
         css('slot' + i, 'stroke', on ? (i < 7 ? '#3B8FA3' : '#AC5A71') : '#CBD1D7');
       }
       // Render heatmap keypoints
@@ -357,8 +359,8 @@
           ptsHtml += '<circle cx="' + n(px) + '" cy="' + n(py) + '" r="4.5" fill="' + col + '" stroke="#fff" stroke-width="1.4" data-hm="1" data-bx="' + n(px) + '" data-by="' + n(py) + '" data-i="' + idx + '"/>';
         });
       }
-      drawSet(E.leftPts, '#58B6CC', '#58B6CC');
-      drawSet(E.rightPts, '#E2859E', '#E2859E');
+      drawSet(E.leftPts, '#06B6D4', '#06B6D4');
+      drawSet(E.rightPts, '#F43F5E', '#F43F5E');
       el['hm-pts'][0].innerHTML = ptsHtml;
       insp.innerHTML = '<span lang="en"><b>' + E.en + ':</b> ' + E.descEn + '</span>' +
         '<span lang="zh"><b>' + E.zh + '：</b>' + E.descZh + '</span>';
@@ -399,7 +401,7 @@
         var active = EXPERT_SETS[bucket];
         for (var e = 0; e < 128; e++) {
           var isOn = active.indexOf(e) >= 0;
-          css('exp' + e, 'fill', isOn ? '#D8C7AA' : '#4B555F');
+          css('exp' + e, 'fill', isOn ? '#38BDF8' : '#1E293B');
         }
       }
 
@@ -407,14 +409,14 @@
       for (var ds = 0; ds < 4; ds++) {
         var a = 6.6 + ds * 0.42;
         var lit = env(t, [[a, a + 0.55]], 0.1, 0.2);
-        css('stTile' + ds, 'fill', mix('#E9ECEF', '#4A545E', lit));
-        css('stTile' + ds, 'stroke', mix('#B6BDC4', '#3E4750', lit));
+        css('stTile' + ds, 'fill', mix('#E9ECEF', '#1D4ED8', lit));
+        css('stTile' + ds, 'stroke', mix('#B6BDC4', '#1E40AF', lit));
       }
 
       // Pulse KV write square
       var kvLit = env(t, [[7.8, 9.2]], 0.2, 0.35);
-      css('kvsq8', 'fill', mix('#C2C9D0', '#A8916F', kvLit));
-      css('kvsq9', 'fill', mix('#E3E6E9', '#8A7351', kvLit));
+      css('kvsq8', 'fill', mix('#C2C9D0', '#D97706', kvLit));
+      css('kvsq9', 'fill', mix('#E3E6E9', '#B45309', kvLit));
     }
 
     Array.prototype.forEach.call(host.querySelectorAll('[data-emb]'), function (btn) {

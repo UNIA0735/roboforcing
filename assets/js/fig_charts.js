@@ -71,7 +71,7 @@
     { gt: 0.059, rf: 0.112, nano: 0.317, sup: 0.272 }
   ];
 
-  var CAT_COL = { multi: '#4A545E', head: '#A9B2BA', human: '#7F8C75' };
+  var CAT_COL = { multi: '#1D4ED8', head: '#64748B', human: '#0D9488' };
 
   function isZh() { return document.documentElement.dataset.lang === 'zh'; }
 
@@ -132,10 +132,10 @@
         cvEl.innerHTML =
           '<div class="rf-cvcard">' +
             '<div class="rf-cvhead">' + (zh ? '单视角画布 · 416 × 240' : 'Head-Only Canvas · 416 × 240') + '</div>' +
-            '<svg viewBox="0 0 416 240" class="rf-svg rf-cvsvg-sage">' +
-              '<rect width="416" height="240" fill="#E8ECE3"/>' +
+            '<svg viewBox="0 0 416 240" class="rf-svg rf-cvsvg-teal">' +
+              '<rect width="416" height="240" fill="#F0FDFA"/>' +
               '<text x="208" y="110" text-anchor="middle" font-size="22" font-weight="700" fill="#33383D">' + (zh ? '头部主视角 (Head)' : 'Head Camera') + '</text>' +
-              '<text x="208" y="140" text-anchor="middle" font-size="16" fill="#69785F">416 × 240 · 26 × 15 latent tokens</text>' +
+              '<text x="208" y="140" text-anchor="middle" font-size="16" fill="#0F766E">416 × 240 · 26 × 15 latent tokens</text>' +
             '</svg>' +
             '<p class="rf-cvnote">' + (zh ? '用于单视角机器人和第一视角人手视频，叠加 42D 人手/夹爪关键点热图。' : 'Used for single-view robot and egocentric human videos with 42D keypoint heatmaps.') + '</p>' +
           '</div>';
@@ -143,16 +143,16 @@
         cvEl.innerHTML =
           '<div class="rf-cvcard">' +
             '<div class="rf-cvhead">' + (zh ? '三视角拼接画布 · 416 × 368' : 'Three-View Mosaic Canvas · 416 × 368') + '</div>' +
-            '<svg viewBox="0 0 416 368" class="rf-svg rf-cvsvg-slate">' +
-              '<rect x="0" y="0" width="416" height="240" fill="#E7EAED" stroke="#4A545E" stroke-width="1.5"/>' +
+            '<svg viewBox="0 0 416 368" class="rf-svg rf-cvsvg-cobalt">' +
+              '<rect x="0" y="0" width="416" height="240" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5"/>' +
               '<text x="208" y="112" text-anchor="middle" font-size="22" font-weight="700" fill="#33383D">' + (zh ? '头部主视角 (Head)' : 'Head Camera') + '</text>' +
               '<text x="208" y="142" text-anchor="middle" font-size="15" fill="#4A545E">416 × 240 · PRoPE View 0</text>' +
-              '<rect x="0" y="240" width="208" height="128" fill="#E8ECE3" stroke="#69785F" stroke-width="1.5"/>' +
+              '<rect x="0" y="240" width="208" height="128" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.5"/>' +
               '<text x="104" y="298" text-anchor="middle" font-size="17" font-weight="700" fill="#33383D">' + (zh ? '左腕相机' : 'Left Wrist') + '</text>' +
-              '<text x="104" y="322" text-anchor="middle" font-size="13.5" fill="#69785F">208 × 128 · View 1</text>' +
-              '<rect x="208" y="240" width="208" height="128" fill="#F3E8E5" stroke="#9D7269" stroke-width="1.5"/>' +
+              '<text x="104" y="322" text-anchor="middle" font-size="13.5" fill="#0F766E">208 × 128 · View 1</text>' +
+              '<rect x="208" y="240" width="208" height="128" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>' +
               '<text x="312" y="298" text-anchor="middle" font-size="17" font-weight="700" fill="#33383D">' + (zh ? '右腕相机' : 'Right Wrist') + '</text>' +
-              '<text x="312" y="322" text-anchor="middle" font-size="13.5" fill="#9D7269">208 × 128 · View 2</text>' +
+              '<text x="312" y="322" text-anchor="middle" font-size="13.5" fill="#B45309">208 × 128 · View 2</text>' +
             '</svg>' +
             '<p class="rf-cvnote">' + (zh ? '单次前向同步生成头部与左右腕三路画面，PRoPE 显式编码三个相机的相对外参。' : 'Generates synchronized head and dual-wrist views in one forward pass with per-view PRoPE extrinsics.') + '</p>' +
           '</div>';
@@ -225,12 +225,12 @@
       // Points & invisible hover columns
       COSMOS30.forEach(function (d, i) {
         var x = sx(i);
-        if (show.sup) g += '<circle cx="' + x.toFixed(1) + '" cy="' + sy(d.sup).toFixed(1) + '" r="4.5" fill="#593B78" opacity="0.9"/>';
-        if (show.nano) g += '<circle cx="' + x.toFixed(1) + '" cy="' + sy(d.nano).toFixed(1) + '" r="4.5" fill="#9B86B8" opacity="0.9"/>';
-        if (show.rf) g += '<circle cx="' + x.toFixed(1) + '" cy="' + sy(d.rf).toFixed(1) + '" r="5.2" fill="#5E7D52" stroke="#fff" stroke-width="1.2"/>';
+        if (show.sup) g += '<circle cx="' + x.toFixed(1) + '" cy="' + sy(d.sup).toFixed(1) + '" r="4.5" fill="#E11D48" opacity="0.9"/>';
+        if (show.nano) g += '<circle cx="' + x.toFixed(1) + '" cy="' + sy(d.nano).toFixed(1) + '" r="4.5" fill="#F59E0B" opacity="0.9"/>';
+        if (show.rf) g += '<circle cx="' + x.toFixed(1) + '" cy="' + sy(d.rf).toFixed(1) + '" r="5.2" fill="#1D4ED8" stroke="#fff" stroke-width="1.2"/>';
         g += '<rect class="rf-colhit rf-xhair" data-i="' + i + '" x="' + (x - CW / 60).toFixed(1) + '" y="' + PT + '" width="' + (CW / 30).toFixed(1) + '" height="' + CH + '" fill="transparent"/>';
       });
-      g += '<line data-k="guide" x1="0" y1="' + PT + '" x2="0" y2="' + (H - PB) + '" stroke="#A9827A" stroke-width="1.2" stroke-dasharray="3 3" opacity="0"/>';
+      g += '<line data-k="guide" x1="0" y1="' + PT + '" x2="0" y2="' + (H - PB) + '" stroke="#1D4ED8" stroke-width="1.2" stroke-dasharray="3 3" opacity="0"/>';
       svg.innerHTML = g;
 
       var guide = svg.querySelector('[data-k="guide"]');
@@ -299,8 +299,8 @@
           out += '<text x="' + (P.ox - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11.5" fill="#7D848A">' + (pi === 0 ? tk.toFixed(1) : tk.toFixed(3)) + '</text>';
         });
         // Ref lines: Bi-SFT (blue-slate dashed) & Causal-TF (gray dashed)
-        out += '<line x1="' + P.ox + '" y1="' + py(P.bi) + '" x2="' + (P.ox + P.w) + '" y2="' + py(P.bi) + '" stroke="#4A6B8A" stroke-width="1.6" stroke-dasharray="6 4"/>';
-        out += '<text x="' + (P.ox + P.w) + '" y="' + (py(P.bi) - 5) + '" text-anchor="end" font-size="11" font-weight="700" fill="#4A6B8A">Bi-SFT</text>';
+        out += '<line x1="' + P.ox + '" y1="' + py(P.bi) + '" x2="' + (P.ox + P.w) + '" y2="' + py(P.bi) + '" stroke="#0D9488" stroke-width="1.6" stroke-dasharray="6 4"/>';
+        out += '<text x="' + (P.ox + P.w) + '" y="' + (py(P.bi) - 5) + '" text-anchor="end" font-size="11" font-weight="700" fill="#0D9488">Bi-SFT</text>';
         out += '<line x1="' + P.ox + '" y1="' + py(P.tf) + '" x2="' + (P.ox + P.w) + '" y2="' + py(P.tf) + '" stroke="#8F969C" stroke-width="1.6" stroke-dasharray="5 4"/>';
         out += '<text x="' + (P.ox + P.w) + '" y="' + (py(P.tf) - 5) + '" text-anchor="end" font-size="11" font-weight="600" fill="#7D848A">Causal-TF</text>';
 
@@ -311,14 +311,14 @@
         // Lines
         var cdPts = PROG_CD.map(function (d, i) { return px(i).toFixed(1) + ',' + py(d[P.key]).toFixed(1); }).join(' ');
         var dmdPts = PROG_DMD.map(function (d, i) { return px(i + 4).toFixed(1) + ',' + py(d[P.key]).toFixed(1); }).join(' ');
-        out += '<polyline points="' + cdPts + '" fill="none" stroke="#B87643" stroke-width="2.4"/>';
-        out += '<polyline points="' + dmdPts + '" fill="none" stroke="#5E7D52" stroke-width="2.6"/>';
+        out += '<polyline points="' + cdPts + '" fill="none" stroke="#D97706" stroke-width="2.4"/>';
+        out += '<polyline points="' + dmdPts + '" fill="none" stroke="#1D4ED8" stroke-width="2.6"/>';
 
         // Markers + X labels
         ALL.forEach(function (d, idx) {
           var isCD = idx < 4;
           var x = px(idx), y = py(d[P.key]);
-          var col = isCD ? '#B87643' : '#5E7D52';
+          var col = isCD ? '#D97706' : '#1D4ED8';
           var isFinal = idx === ALL.length - 1;
           out += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (isFinal ? 6.2 : 4.6) + '" fill="' + col + '" stroke="#fff" stroke-width="1.4"/>';
           out += '<text x="' + x.toFixed(1) + '" y="' + (H - PB + 16) + '" text-anchor="end" font-size="10.5" fill="#7D848A" transform="rotate(-40 ' + x.toFixed(1) + ' ' + (H - PB + 16) + ')">' + d.step.replace('CD-', '').replace('DMD-', '') + '</text>';
@@ -327,8 +327,8 @@
       });
 
       // Legend footer
-      out += '<circle cx="300" cy="296" r="5" fill="#B87643"/><text x="312" y="300" font-size="12" fill="#474D53">' + (zh ? 'Causal-CD 存盘步数' : 'Causal-CD checkpoints (steps)') + '</text>';
-      out += '<circle cx="530" cy="296" r="5" fill="#5E7D52"/><text x="542" y="300" font-size="12" fill="#474D53">' + (zh ? 'RoboForcing DMD 迭代步数（悬停圆点看精确值）' : 'RoboForcing DMD iterations (hover points)') + '</text>';
+      out += '<circle cx="300" cy="296" r="5" fill="#D97706"/><text x="312" y="300" font-size="12" fill="#474D53">' + (zh ? 'Causal-CD 存盘步数' : 'Causal-CD checkpoints (steps)') + '</text>';
+      out += '<circle cx="530" cy="296" r="5" fill="#1D4ED8"/><text x="542" y="300" font-size="12" fill="#474D53">' + (zh ? 'RoboForcing DMD 迭代步数（悬停圆点看精确值）' : 'RoboForcing DMD iterations (hover points)') + '</text>';
 
       svg.innerHTML = out;
       Array.prototype.forEach.call(svg.querySelectorAll('.rf-pthit'), function (c) {
