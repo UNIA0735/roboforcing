@@ -218,14 +218,15 @@
     s += text2(566, 634, '逐视角内参 K + SE(3) 外参', 'Per-view K + SE(3) extrinsics', 15, INK, 600, 'start', 240);
     s += text2(566, 658, '相对变换在注意力内自动对齐', 'Exact relative view geometry', 14, SUB, 400, 'start', 240);
 
-    // Connectors Col 1 -> Col 2 -> Col 3
-    s += arrow([[397, 569], [430, 569], [430, 360], [855, 360]], SAGE.accent, 2.8);
+    // Connectors Col 1 -> Col 2 -> Col 3 (routed cleanly through gutters, zero box overlap)
+    var actPts = [[397, 569], [432, 569], [432, 331], [837, 331], [837, 263], [855, 263]];
+    s += arrow(actPts, SAGE.accent, 2.8);
     s += arrow([[415, 763], [635, 763], [635, 692]], ROSE.accent, 2.6);
     s += arrow([[820, 212], [855, 212]], SAND.accent, 2.6);
     s += arrow([[820, 418], [855, 418]], MAUVE.accent, 2.6);
     s += arrow([[820, 604], [840, 604], [840, 470], [855, 470]], ROSE.accent, 2.6);
 
-    dot('d-act', [[397, 569], [430, 569], [430, 360], [855, 360]], SAGE.accent, [2.2, 4.1]);
+    dot('d-act', actPts, SAGE.accent, [2.2, 4.1]);
     dot('d-cam', [[415, 763], [635, 763], [635, 692]], ROSE.accent, [1.8, 3.0]);
     dot('d-vae', [[820, 212], [855, 212]], SAND.accent, [3.4, 4.3]);
     dot('d-txt', [[820, 418], [855, 418]], MAUVE.accent, [3.5, 4.4]);
@@ -243,7 +244,7 @@
 
     // Layer 2: Block-Causal Attention + PRoPE
     s += rect(882, 322, 456, 98, '#161D26', '#334155', 1.4, 10) +
-      text2(902, 356, '2. 块因果音视频 / 文本注意力 + PRoPE', '2. Block-Causal Attention + PRoPE', 20, '#FFFFFF', 700, 'start') +
+      text2(902, 356, '2. 块因果视频 / 文本注意力 + PRoPE', '2. Block-Causal Attention + PRoPE', 20, '#FFFFFF', 700, 'start') +
       text2(902, 382, '仅看历史干净 KV 缓存与当前噪声块，施加相对相机几何', 'Attends to cached clean KV + own noisy chunk with PRoPE', 14.5, '#C9D0D6', 400, 'start') +
       rect(902, 396, 130, 14, '#0D9488', 0, 0, 3) + rect(1040, 396, 92, 14, '#E11D48', 0, 0, 3) + rect(1140, 396, 60, 14, '#2563EB', 0, 0, 3);
     ring('r-l2', 882, 322, 456, 98, '#FB7185', [[5.0, 5.9]], 2.4, 10);
