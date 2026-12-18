@@ -151,7 +151,7 @@
 
     // Four column headers
     [[28, 415, '1 · 统 一 动 作 空 间', '1 · UNIFIED ACTION SPACE'],
-     [450, 820, '2 · 几 何 与 潜 变 量 编 码', '2 · CONDITIONING & LATENTS'],
+     [450, 810, '2 · 几 何 与 潜 变 量 编 码', '2 · CONDITIONING & LATENTS'],
      [855, 1365, '3 · 30B-A3B MoE 视 频 DiT', '3 · 30B-A3B MoE VIDEO DiT'],
      [1400, 1772, '4 · 4 步 流 式 输 出', '4 · 4-STEP STREAMING']].forEach(function (c) {
       s += text2(c[0], 44, c[2], c[3], 19, LINE, 700, 'start', 0, ' xml:space="preserve"') + line(c[0], 58, c[1], 58, HAIR, 1.5);
@@ -192,45 +192,49 @@
     s += rect(cx0 + 246, cy0, 96, 60, '#FFFFFF', ROSE.stroke, 1.4, 6) + text2(cx0 + 294, cy0 + 36, '右腕', 'Wrist R', 14, ROSE.accent, 700, 'middle');
 
     // === COLUMN 2: CONDITIONING & LATENTS ===
-    card('vae', 450, 108, 370, 210, SAND, '视频 VAE 与初态锚帧', 'Video VAE & Anchor z₀', '首帧干净锚定 σ=0，后续块加噪', 'Clean anchor z₀ (σ=0) + noisy zₜ', { ts: 23, win: [[2.2, 4.2]] });
+    card('vae', 450, 108, 360, 204, SAND, '视频 VAE 与初态锚帧', 'Video VAE & Anchor z₀', '首帧干净锚定 σ=0，后续块加噪', 'Clean anchor z₀ (σ=0) + noisy zₜ', { ts: 23, win: [[2.2, 4.2]] });
     // Clean z0 + noisy z1..z4 tokens
     for (var vi = 0; vi < 6; vi++) {
-      var vx = 474 + vi * 52;
+      var vx = 472 + vi * 52;
       var vcol = vi === 0 ? '#1D4ED8' : (vi < 3 ? '#B4C0CC' : '#D5DCE2');
-      s += rect(vx, 224, 42, 44, vcol, SAND.stroke, 1.2, 6, ' data-k="vt' + vi + '"');
-      s += text(vx + 21, 252, vi === 0 ? 'z₀' : 'z' + vi, 16, vi === 0 ? '#FFFFFF' : INK, 700, 'middle');
+      s += rect(vx, 222, 42, 44, vcol, SAND.stroke, 1.2, 6, ' data-k="vt' + vi + '"');
+      s += text(vx + 21, 250, vi === 0 ? 'z₀' : 'z' + vi, 16, vi === 0 ? '#FFFFFF' : INK, 700, 'middle');
     }
-    s += text2(474, 294, '每 1 个 latent 帧对应 4 帧像素视频', '1 latent chunk = 4 RGB frames', 14, SUB, 400, 'start');
+    s += text2(472, 292, '每 1 个 latent 帧对应 4 帧像素视频', '1 latent chunk = 4 RGB frames', 14, SUB, 400, 'start');
 
-    card('txt', 450, 344, 370, 148, MAUVE, '文本指令编码', 'Text Prompt Encoder', '描述场景与操作意图', 'Scene & manipulation caption', { ts: 23, win: [[2.4, 4.2]] });
+    card('txt', 450, 352, 360, 132, MAUVE, '文本指令编码', 'Text Prompt Encoder', '描述场景与操作意图', 'Scene & manipulation caption', { ts: 23, win: [[2.4, 4.2]] });
     for (var ti = 0; ti < 10; ti++) {
-      s += rect(474 + ti * 31, 444, 24, 14, ti % 2 === 0 ? MAUVE.stroke : '#BFDBFE', 0, 0, 3, ' data-k="tt' + ti + '"');
+      s += rect(472 + ti * 31, 446, 24, 14, ti % 2 === 0 ? MAUVE.stroke : '#BFDBFE', 0, 0, 3, ' data-k="tt' + ti + '"');
     }
 
-    card('prp', 450, 518, 370, 174, ROSE, 'PRoPE 投影旋转编码', 'PRoPE Geometry', '无参数相对位姿 Pᵢ Pⱼ⁻¹ 施加到 Q / K', 'Parameter-free PᵢPⱼ⁻¹ on Q & K', { ts: 23, win: [[2.8, 4.8]] });
+    card('prp', 450, 518, 360, 174, ROSE, 'PRoPE 投影旋转编码', 'PRoPE Geometry', '无参数相对位姿 Pᵢ Pⱼ⁻¹ 施加到 Q / K', 'Parameter-free PᵢPⱼ⁻¹ on Q & K', { ts: 23, win: [[2.8, 4.8]] });
     // Mini 4x4 matrix blocks inside PRoPE card
     for (var r = 0; r < 4; r++) {
       for (var c = 0; c < 4; c++) {
         var fillC = r === c ? ROSE.accent : (r < 3 && c < 3 ? '#FECDD3' : '#FFF1F2');
-        s += rect(476 + c * 18, 608 + r * 14, 14, 10, fillC, 0, 0, 2, ' data-k="pm' + (r * 4 + c) + '"');
+        s += rect(474 + c * 18, 608 + r * 14, 14, 10, fillC, 0, 0, 2, ' data-k="pm' + (r * 4 + c) + '"');
       }
     }
-    s += text2(566, 634, '逐视角内参 K + SE(3) 外参', 'Per-view K + SE(3) extrinsics', 15, INK, 600, 'start', 240);
-    s += text2(566, 658, '相对变换在注意力内自动对齐', 'Exact relative view geometry', 14, SUB, 400, 'start', 240);
+    s += text2(564, 634, '逐视角内参 K + SE(3) 外参', 'Per-view K + SE(3) extrinsics', 15, INK, 600, 'start', 230);
+    s += text2(564, 658, '相对变换在注意力内自动对齐', 'Exact relative view geometry', 14, SUB, 400, 'start', 230);
 
-    // Connectors Col 1 -> Col 2 -> Col 3 (routed cleanly through gutters, zero box overlap)
-    var actPts = [[397, 569], [432, 569], [432, 331], [837, 331], [837, 263], [855, 263]];
+    // Connectors Col 1 -> Col 2 -> Col 3 (routed cleanly through wide gutters, zero overlaps or crossings)
+    var actPts = [[397, 569], [432, 569], [432, 332], [832, 332], [832, 263], [855, 263]];
+    var camPts = [[415, 763], [630, 763], [630, 692]];
+    var vaePts = [[810, 210], [855, 210]];
+    var txtPts = [[810, 372], [855, 372]];
+    var prpPts = [[810, 604], [832, 604], [832, 404], [855, 404]];
     s += arrow(actPts, SAGE.accent, 2.8);
-    s += arrow([[415, 763], [635, 763], [635, 692]], ROSE.accent, 2.6);
-    s += arrow([[820, 212], [855, 212]], SAND.accent, 2.6);
-    s += arrow([[820, 418], [855, 418]], MAUVE.accent, 2.6);
-    s += arrow([[820, 604], [840, 604], [840, 470], [855, 470]], ROSE.accent, 2.6);
+    s += arrow(camPts, ROSE.accent, 2.6);
+    s += arrow(vaePts, SAND.accent, 2.6);
+    s += arrow(txtPts, MAUVE.accent, 2.6);
+    s += arrow(prpPts, ROSE.accent, 2.6);
 
     dot('d-act', actPts, SAGE.accent, [2.2, 4.1]);
-    dot('d-cam', [[415, 763], [635, 763], [635, 692]], ROSE.accent, [1.8, 3.0]);
-    dot('d-vae', [[820, 212], [855, 212]], SAND.accent, [3.4, 4.3]);
-    dot('d-txt', [[820, 418], [855, 418]], MAUVE.accent, [3.5, 4.4]);
-    dot('d-prp', [[820, 604], [840, 604], [840, 470], [855, 470]], ROSE.accent, [3.8, 4.9]);
+    dot('d-cam', camPts, ROSE.accent, [1.8, 3.0]);
+    dot('d-vae', vaePts, SAND.accent, [3.4, 4.3]);
+    dot('d-txt', txtPts, MAUVE.accent, [3.5, 4.4]);
+    dot('d-prp', prpPts, ROSE.accent, [3.8, 4.9]);
 
     // === COLUMN 3: 30B-A3B MoE VIDEO DiT (Centerpiece) ===
     card('dit', 855, 108, 510, 636, SLATE, '30B-A3B 稀疏 MoE DiT', '30B-A3B Sparse MoE DiT', '48 层块因果 Transformer · 仅激活 2.91B / token', '48 block-causal layers · 2.91B active / token', { ts: 28, dark: true, win: [[4.3, 6.8]], ring: '#38BDF8' });
@@ -307,8 +311,8 @@
     // KV Feedback loop from bottom of KV Cache back to DiT
     s += arrow([[1586, 744], [1586, 818], [1110, 818], [1110, 744]], SAND.accent, 2.8, '10 6');
     dot('d-kvfb', [[1586, 744], [1586, 818], [1110, 818], [1110, 744]], SAND.accent, [8.2, 9.7]);
-    s += rect(1265, 800, 170, 34, '#FFFFFF', SAND.stroke, 1.6, 17) +
-      text2(1350, 823, '干净 KV 写回', 'Clean KV Cache', 16, SAND.accent, 700, 'middle');
+    s += rect(1265, 801, 170, 34, '#FFFFFF', SAND.stroke, 1.6, 17) +
+      text2(1350, 824, '干净 KV 写回', 'Clean KV Cache', 16, SAND.accent, 700, 'middle');
 
     // Bottom Legend
     s += line(28, 888, 74, 888, LINE, 2.6) + text2(86, 894, '前向数据流', 'Forward flow', 16, SUB, 500, 'start') +
